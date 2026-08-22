@@ -16,12 +16,13 @@ function PetList() {
     const [selectedCategory, setSelectedCategory] = useState('All Pets')
     const [selectedStatus, setSelectedStatus] = useState('All Statuses')
     const [selectedShelter, setSelectedShelter] = useState('All Shelters')
+    const [ageSort, setAgeSort] = useState('none')
     const [currentPage, setCurrentPage] = useState(1)
 
     const filteredPets = useMemo(() => {
         const query = searchText.trim().toLowerCase()
 
-        return (pets || []).filter(pet => {
+        const matchingPets = (pets || []).filter(pet => {
             const matchesCategory = 
                 selectedCategory === 'All Pets' || 
                 pet.species?.toLowerCase() === selectedCategory.toLowerCase().slice(0, -1) // e.g., "Dogs" -> "dog"
@@ -34,7 +35,14 @@ function PetList() {
 
             return matchesSearch && matchesCategory && matchesStatus && matchesShelter
         })
-    }, [pets, searchText, selectedCategory, selectedStatus, selectedShelter])
+
+        if (ageSort === 'none') return matchingPets
+        return [...matchingPets].sort((firstPet, secondPet) => {
+            const firstAge = Number(firstPet.ageMonths) || 0
+            const secondAge = Number(secondPet.ageMonths) || 0
+            return ageSort === 'youngest' ? firstAge - secondAge : secondAge - firstAge
+        })
+    }, [pets, searchText, selectedCategory, selectedStatus, selectedShelter, ageSort])
 
     const pageCount = Math.ceil(filteredPets.length / petsPerPage)
     const visiblePets = useMemo(() => {
@@ -44,7 +52,7 @@ function PetList() {
 
     useEffect(() => {
         setCurrentPage(1)
-    }, [searchText, selectedCategory, selectedStatus, selectedShelter])
+    }, [searchText, selectedCategory, selectedStatus, selectedShelter, ageSort])
 
     useEffect(() => {
         if (pageCount > 0 && currentPage > pageCount) {
@@ -93,6 +101,13 @@ function PetList() {
                 
                 {/* Category Filter Buttons */}
                 <div className="d-flex gap-2 my-3">
+                    <Button
+                        variant={ageSort === 'none' ? 'light' : 'dark'}
+                        onClick={() => setAgeSort(sort => sort === 'none' || sort === 'oldest' ? 'youngest' : 'oldest')}
+                        style={{ borderRadius: '20px', padding: '6px 20px' }}
+                    >
+                        {ageSort === 'youngest' ? 'Youngest first' : ageSort === 'oldest' ? 'Oldest first' : 'Sort by age'}
+                    </Button>
                     {categories.map(category => (
                         <Button
                             key={category}
