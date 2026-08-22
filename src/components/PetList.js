@@ -9,12 +9,13 @@ const statuses = ['All Statuses', 'Available', 'Adopted']
 const petsPerPage = 9
 
 function PetList() {
-    const { pets } = usePetAdoption()
+    const { pets, shelters } = usePetAdoption()
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const [searchText, setSearchText] = useState(() => searchParams.get('search') || '')
     const [selectedCategory, setSelectedCategory] = useState('All Pets')
     const [selectedStatus, setSelectedStatus] = useState('All Statuses')
+    const [selectedShelter, setSelectedShelter] = useState('All Shelters')
     const [currentPage, setCurrentPage] = useState(1)
 
     const filteredPets = useMemo(() => {
@@ -25,14 +26,15 @@ function PetList() {
                 selectedCategory === 'All Pets' || 
                 pet.species?.toLowerCase() === selectedCategory.toLowerCase().slice(0, -1) // e.g., "Dogs" -> "dog"
             const matchesStatus = selectedStatus === 'All Statuses' || pet.status === selectedStatus
+            const matchesShelter = selectedShelter === 'All Shelters' || String(pet.shelterId) === selectedShelter
 
             const matchesSearch = !query || [pet.id, pet.name, pet.species, pet.breed, pet.color, pet.description, pet.age, pet.ageMonths]
                 .filter(Boolean)
                 .some(value => String(value).toLowerCase().includes(query))
 
-            return matchesSearch && matchesCategory && matchesStatus
+            return matchesSearch && matchesCategory && matchesStatus && matchesShelter
         })
-    }, [pets, searchText, selectedCategory, selectedStatus])
+    }, [pets, searchText, selectedCategory, selectedStatus, selectedShelter])
 
     const pageCount = Math.ceil(filteredPets.length / petsPerPage)
     const visiblePets = useMemo(() => {
@@ -42,7 +44,7 @@ function PetList() {
 
     useEffect(() => {
         setCurrentPage(1)
-    }, [searchText, selectedCategory, selectedStatus])
+    }, [searchText, selectedCategory, selectedStatus, selectedShelter])
 
     useEffect(() => {
         if (pageCount > 0 && currentPage > pageCount) {
@@ -73,6 +75,18 @@ function PetList() {
                             aria-label="Filter pets by status"
                         >
                             {statuses.map(status => <option key={status}>{status}</option>)}
+                        </Form.Select>
+                    </Col>
+                    <Col md={4} lg={3}>
+                        <Form.Select
+                            value={selectedShelter}
+                            onChange={event => setSelectedShelter(event.target.value)}
+                            aria-label="Filter pets by shelter"
+                        >
+                            <option value="All Shelters">All Shelters</option>
+                            {(shelters || []).map(shelter => (
+                                <option key={shelter.id} value={shelter.id}>{shelter.name}</option>
+                            ))}
                         </Form.Select>
                     </Col>
                 </Row>
@@ -127,7 +141,7 @@ function PetList() {
                                 </div>
                                 <Card.Text className="text-muted small mb-2">{pet.breed}</Card.Text>
                                 <Card.Text className="text-muted small mb-3">
-                                    📅 {pet.age} &nbsp;&bull;&nbsp; 📍 {pet.shelter || 'North Shelter'}
+                                    📅 {pet.age} &nbsp;&bull;&nbsp; 📍 {(shelters || []).find(shelter => String(shelter.id) === String(pet.shelterId))?.name || 'Shelter not listed'}
                                 </Card.Text>
                                 <Button 
                                     variant="light" 
