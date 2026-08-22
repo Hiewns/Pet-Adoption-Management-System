@@ -685,5 +685,293 @@
       "adoptionDate": "2026-08-15",
       "status": "Completed"
     }
-  ]
+  ],
+  "applications": [
+    {
+      "id": 1,
+      "applicationId": "APP-0041",
+      "petId": 1,
+      "applicantName": "Sarah Chen",
+      "applicantEmail": "sarah.chen@email.com",
+      "submitted": "2026-08-19",
+      "status": "Pending"
+    },
+    {
+      "id": 2,
+      "applicationId": "APP-0040",
+      "petId": 2,
+      "applicantName": "Marcus Webb",
+      "applicantEmail": "m.webb@email.com",
+      "submitted": "2026-08-18",
+      "status": "In Review"
+    },
+    {
+      "id": 3,
+      "applicationId": "APP-0039",
+      "petId": 4,
+      "applicantName": "Jordan Harley",
+      "applicantEmail": "j.harley@email.com",
+      "submitted": "2026-08-17",
+      "status": "Approved"
+    },
+    {
+      "id": 4,
+      "applicationId": "APP-0038",
+      "petId": 48,
+      "applicantName": "Priya Nair",
+      "applicantEmail": "priya.n@email.com",
+      "submitted": "2026-08-16",
+      "status": "Rejected"
+    },
+    {
+      "id": 5,
+      "applicationId": "APP-0037",
+      "petId": 5,
+      "applicantName": "Tom Okafor",
+      "applicantEmail": "tokafor@email.com",
+      "submitted": "2026-08-15",
+      "status": "Approved"
+    },
+    {
+      "id": 6,
+      "applicationId": "APP-0036",
+      "petId": 7,
+      "applicantName": "Elena Russo",
+      "applicantEmail": "e.russo@email.com",
+      "submitted": "2026-08-14",
+      "status": "In Review"
+    },
+    {
+      "id": 7,
+      "applicationId": "APP-0035",
+      "petId": 11,
+      "applicantName": "Liam Vance",
+      "applicantEmail": "l.vance@email.com",
+      "submitted": "2026-08-13",
+      "status": "Pending"
+    },
+    {
+      "id": 8,
+      "applicationId": "APP-0034",
+      "petId": 14,
+      "applicantName": "Sophia Taylor",
+      "applicantEmail": "sophia.t@email.com",
+      "submitted": "2026-08-12",
+      "status": "Approved"
+    },
+    {
+      "id": 9,
+      "applicationId": "APP-0033",
+      "petId": 17,
+      "applicantName": "Noah Martinez",
+      "applicantEmail": "noah.m@email.com",
+      "submitted": "2026-08-11",
+      "status": "Pending"
+    },
+    {
+      "id": 10,
+      "applicationId": "APP-0032",
+      "petId": 21,
+      "applicantName": "Emma Watson",
+      "applicantEmail": "emma.w@email.com",
+      "submitted": "2026-08-10",
+      "status": "In Review"
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "name": "System Administrator",
+      "email": "admin@pawpath.com",
+      "password": "admin123",
+      "role": "admin",
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "name": "Shelter Staff",
+      "email": "staff@pawpath.com",
+      "password": "staff123",
+      "role": "staff",
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "name": "Sarah Chen",
+      "email": "sarah.chen@email.com",
+      "password": "customer123",
+      "role": "customer",
+      "status": "Active"
+    },
+    {
+      "id": 4,
+      "name": "Marcus Webb",
+      "email": "m.webb@email.com",
+      "password": "customer123",
+      "role": "customer",
+      "status": "Active"
+    },
+    {
+      "id": 5,
+      "name": "Jordan Harley",
+      "email": "j.harley@email.com",
+      "password": "customer123",
+      "role": "customer",
+      "status": "Active"
+    },
+    {
+      "id": 6,
+      "name": "Priya Nair",
+      "email": "priya.n@email.com",
+      "password": "customer123",
+      "role": "customer",
+      "status": "Active"
+    },
+    {
+      "id": 7,
+      "name": "Tom Okafor",
+      "email": "tokafor@email.com",
+      "password": "customer123",
+      "role": "customer",
+      "status": "Active"
+    }
+  ],
+  "reports": {
+    "summary": {
+      "adoptions": 143,
+      "adoptionsChange": "+47% vs prev period",
+      "animalsReceived": 149,
+      "applicationsSubmitted": 192,
+      "avgDaysToAdopt": 22,
+      "successRate": "96% success rate"
+    },
+    "monthlyBreakdown": [
+      {
+        "id": "1",
+        "month": "Aug '26",
+        "intake": 19,
+        "adoptions": 23,
+        "applications": 27,
+        "successRate": "121%",
+        "avgDays": "19d"
+      },
+      {
+        "id": "2",
+        "month": "Jul '26",
+        "intake": 22,
+        "adoptions": 24,
+        "applications": 29,
+        "successRate": "109%",
+        "avgDays": "21d"
+      },
+      {
+        "id": "3",
+        "month": "Jun '26",
+        "intake": 26,
+        "adoptions": 28,
+        "applications": 35,
+        "successRate": "108%",
+        "avgDays": "20d"
+      },
+      {
+        "id": "4",
+        "month": "May '26",
+        "intake": 30,
+        "adoptions": 25,
+        "applications": 38,
+        "successRate": "83%",
+        "avgDays": "23d"
+      },
+      {
+        "id": "5",
+        "month": "Apr '26",
+        "intake": 24,
+        "adoptions": 21,
+        "applications": 30,
+        "successRate": "88%",
+        "avgDays": "25d"
+      },
+      {
+        "id": "6",
+        "month": "Mar '26",
+        "intake": 28,
+        "adoptions": 22,
+        "applications": 33,
+        "successRate": "79%",
+        "avgDays": "26d"
+      }
+    ],
+    "shelters": [
+      {
+        "id": "1",
+        "name": "Austin Central Animal Shelter",
+        "city": "Austin, TX",
+        "address": "Austin, TX",
+        "status": "Active",
+        "capacity": 45,
+        "housed": 38,
+        "petsThisMonth": 12,
+        "adoptionsThisMonth": 9,
+        "contactName": "Maria Gonzalez",
+        "phone": "(512) 974-2000",
+        "email": "central@pawpath.org"
+      },
+      {
+        "id": "2",
+        "name": "East Side Rescue",
+        "city": "Austin, TX",
+        "address": "Austin, TX",
+        "status": "Active",
+        "capacity": 30,
+        "housed": 28,
+        "petsThisMonth": 8,
+        "adoptionsThisMonth": 7,
+        "contactName": "Devon Akins",
+        "phone": "(512) 555-0182",
+        "email": "eastside@pawpath.org"
+      },
+      {
+        "id": "3",
+        "name": "South Branch Humane Society",
+        "city": "Austin, TX",
+        "address": "Austin, TX",
+        "status": "Active",
+        "capacity": 35,
+        "housed": 22,
+        "petsThisMonth": 6,
+        "adoptionsThisMonth": 5,
+        "contactName": "Lena Park",
+        "phone": "(512) 555-0241",
+        "email": "south@pawpath.org"
+      },
+      {
+        "id": "4",
+        "name": "North Austin Pet Haven",
+        "city": "Austin, TX",
+        "address": "Austin, TX",
+        "status": "Active",
+        "capacity": 40,
+        "housed": 30,
+        "petsThisMonth": 10,
+        "adoptionsThisMonth": 8,
+        "contactName": "Sam Reynolds",
+        "phone": "(512) 555-0395",
+        "email": "north@pawpath.org"
+      },
+      {
+        "id": "5",
+        "name": "Capital City Animal Sanctuary",
+        "city": "Austin, TX",
+        "address": "Austin, TX",
+        "status": "Maintenance",
+        "capacity": 45,
+        "housed": 24,
+        "petsThisMonth": 5,
+        "adoptionsThisMonth": 4,
+        "contactName": "Jordan Smith",
+        "phone": "(512) 555-0488",
+        "email": "capital@pawpath.org"
+      }
+    ]
+  }
 }
