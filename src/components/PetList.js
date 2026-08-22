@@ -1,49 +1,81 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Card, Col, Container, Row, Button, Badge } from 'react-bootstrap'
+import { Card, Col, Container, Row, Button, Badge, Form, Pagination } from 'react-bootstrap'
 import { usePetAdoption } from '../hooks/usePetAdoption'
 import { GoHeart } from 'react-icons/go'
-import { useSearchParams } from 'react-router-dom'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+
+const categories = ['All Pets', 'Dogs', 'Cats', 'Rabbits']
+const statuses = ['All Statuses', 'Available', 'Adopted']
+const petsPerPage = 9
 
 function PetList() {
     const { pets } = usePetAdoption()
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
-    const [petList, setPetList] = useState(pets || [])
     const [searchText, setSearchText] = useState(() => searchParams.get('search') || '')
     const [selectedCategory, setSelectedCategory] = useState('All Pets')
-
-    useEffect(() => {
-        setPetList(pets || [])
-    }, [pets])
-
-    useEffect(() => {
-        setSearchText(searchParams.get('search') || '')
-    }, [searchParams])
-
-    const categories = ['All Pets', 'Dogs', 'Cats', 'Rabbits']
+    const [selectedStatus, setSelectedStatus] = useState('All Statuses')
+    const [currentPage, setCurrentPage] = useState(1)
 
     const filteredPets = useMemo(() => {
         const query = searchText.trim().toLowerCase()
 
-        return petList.filter(pet => {
+        return (pets || []).filter(pet => {
             const matchesCategory = 
                 selectedCategory === 'All Pets' || 
                 pet.species?.toLowerCase() === selectedCategory.toLowerCase().slice(0, -1) // e.g., "Dogs" -> "dog"
+            const matchesStatus = selectedStatus === 'All Statuses' || pet.status === selectedStatus
 
-            const matchesSearch = !query || [pet.name, pet.species, pet.breed, pet.color, pet.description, pet.age]
+            const matchesSearch = !query || [pet.id, pet.name, pet.species, pet.breed, pet.color, pet.description, pet.age, pet.ageMonths]
                 .filter(Boolean)
                 .some(value => String(value).toLowerCase().includes(query))
 
-            return matchesSearch && matchesCategory
+            return matchesSearch && matchesCategory && matchesStatus
         })
-    }, [petList, searchText, selectedCategory])
+    }, [pets, searchText, selectedCategory, selectedStatus])
+
+    const pageCount = Math.ceil(filteredPets.length / petsPerPage)
+    const visiblePets = useMemo(() => {
+        const start = (currentPage - 1) * petsPerPage
+        return filteredPets.slice(start, start + petsPerPage)
+    }, [filteredPets, currentPage])
+
+    useEffect(() => {
+        setCurrentPage(1)
+    }, [searchText, selectedCategory, selectedStatus])
+
+    useEffect(() => {
+        if (pageCount > 0 && currentPage > pageCount) {
+            setCurrentPage(pageCount)
+        }
+    }, [currentPage, pageCount])
 
     return (
         <Container className="py-4">
             <div className="mb-4">
                 <h2>Available Pets</h2>
                 <p className="text-muted">{filteredPets.length} animals ready for a new home</p>
+
+                <Row className="g-2 mb-3">
+                    <Col md={8} lg={6}>
+                        <Form.Control
+                            type="search"
+                            placeholder="Search by name, breed, color, or ID..."
+                            value={searchText}
+                            onChange={event => setSearchText(event.target.value)}
+                            aria-label="Search pets"
+                        />
+                    </Col>
+                    <Col md={4} lg={3}>
+                        <Form.Select
+                            value={selectedStatus}
+                            onChange={event => setSelectedStatus(event.target.value)}
+                            aria-label="Filter pets by status"
+                        >
+                            {statuses.map(status => <option key={status}>{status}</option>)}
+                        </Form.Select>
+                    </Col>
+                </Row>
                 
                 {/* Category Filter Buttons */}
                 <div className="d-flex gap-2 my-3">
@@ -62,13 +94,15 @@ function PetList() {
 
             {/* Pet Grid */}
             <Row xs={1} md={2} lg={3} className="g-4">
-                {filteredPets.map(pet => (
+                {visiblePets.map(pet => (
                     <Col key={pet.id}>
                         <Card className="h-100 shadow-sm" style={{ borderRadius: '15px', border: 'none' }}>
                             <div className="position-relative">
                                 <Card.Img 
                                     variant="top" 
                                     src={pet.image || 'https://via.placeholder.com/300'} 
+                                    loading="lazy"
+                                    decoding="async"
                                     style={{ height: '220px', objectFit: 'cover', borderTopLeftRadius: '15px', borderTopRightRadius: '15px' }} 
                                 />
                                 <Badge 
@@ -108,6 +142,26 @@ function PetList() {
                     </Col>
                 ))}
             </Row>
+
+            {pageCount > 1 && <Pagination className="justify-content-center mt-4">
+                <Pagination.Prev
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage(page => page - 1)}
+                />
+                {Array.from({ length: pageCount }, (_, index) => index + 1).map(page => (
+                    <Pagination.Item
+                        key={page}
+                        active={page === currentPage}
+                        onClick={() => setCurrentPage(page)}
+                    >
+                        {page}
+                    </Pagination.Item>
+                ))}
+                <Pagination.Next
+                    disabled={currentPage === pageCount}
+                    onClick={() => setCurrentPage(page => page + 1)}
+                />
+            </Pagination>}
         </Container>
     )
 }
