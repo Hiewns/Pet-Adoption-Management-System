@@ -2,10 +2,21 @@ import React from 'react'
 import { Card, Container, Nav, Navbar } from 'react-bootstrap'
 import { GoBell } from 'react-icons/go'
 import { usePetAdoption } from '../hooks/usePetAdoption'
+import { useLocation } from 'react-router-dom'
 
 function Header() {
     const { currentAccount, logout } = usePetAdoption()
+    const { pathname } = useLocation()
     const initials = currentAccount?.name?.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase() || 'GU'
+    const isActive = path => path === '/' ? pathname === '/' || pathname === '/home' : pathname.startsWith(path)
+    const linkStyle = path => ({
+        backgroundColor: isActive(path) ? '#EFECE6' : 'transparent',
+        color: isActive(path) ? '#1A1A1A' : '#6c757d',
+        borderRadius: '20px',
+        padding: '6px 16px',
+        fontWeight: '500',
+        fontSize: '14px'
+    })
 
     return (
         <div style={{ backgroundColor: '#FAF7F2', borderBottom: '1px solid #E0DCD5' }}>
@@ -33,21 +44,14 @@ function Header() {
                         <Nav className="mx-auto align-items-center gap-1">
                             <Nav.Link
                                 href="/"
-                                style={{
-                                    backgroundColor: '#EFECE6',
-                                    color: '#1A1A1A',
-                                    borderRadius: '20px',
-                                    padding: '6px 16px',
-                                    fontWeight: '500',
-                                    fontSize: '14px'
-                                }}
+                                style={linkStyle('/')}
                             >
-                                Dashboard
+                                Home
                             </Nav.Link>
-                            <Nav.Link href="/pets" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Pets</Nav.Link>
-                            <Nav.Link href="/applications" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Applications</Nav.Link>
-                            <Nav.Link href="/shelters" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Shelters</Nav.Link>
-                            {currentAccount?.role === 'admin' && <Nav.Link href="/reports" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Reports</Nav.Link>}
+                            <Nav.Link href="/pets" style={linkStyle('/pets')}>Pets</Nav.Link>
+                            <Nav.Link href="/applications" style={linkStyle('/applications')}>Applications</Nav.Link>
+                            <Nav.Link href="/shelters" style={linkStyle('/shelters')}>Shelters</Nav.Link>
+                            {currentAccount?.role === 'admin' && <Nav.Link href="/reports" style={linkStyle('/reports')}>Reports</Nav.Link>}
                         </Nav>
 
                         {/* Right Side: Notification & User Profile */}
