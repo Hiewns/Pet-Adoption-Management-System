@@ -2,11 +2,15 @@ import React from 'react'
 import { Card, Container, Nav, Navbar } from 'react-bootstrap'
 import { GoBell } from 'react-icons/go'
 import { usePetAdoption } from '../hooks/usePetAdoption'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 function Header() {
-    const { currentAccount, logout } = usePetAdoption()
+    const { currentAccount, applications, logout } = usePetAdoption()
     const { pathname } = useLocation()
+    const navigate = useNavigate()
+    const unreadNotifications = currentAccount?.role === 'customer'
+        ? applications.filter(application => application.applicantEmail === currentAccount.email && application.status === 'More Info Required' && application.notificationRead !== true).length
+        : 0
     const initials = currentAccount?.name?.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase() || 'GU'
     const isActive = path => path === '/' ? pathname === '/' || pathname === '/home' : pathname.startsWith(path)
     const linkStyle = path => ({
@@ -17,6 +21,10 @@ function Header() {
         fontWeight: '500',
         fontSize: '14px'
     })
+    const handleLogout = () => {
+        logout()
+        navigate('/login')
+    }
 
     return (
         <div style={{ backgroundColor: '#FAF7F2', borderBottom: '1px solid #E0DCD5' }}>
@@ -57,13 +65,13 @@ function Header() {
                         {/* Right Side: Notification & User Profile */}
                         <Nav className="align-items-center gap-3">
                             {/* Notification Icon with Dot */}
-                            <div className="position-relative" style={{ cursor: 'pointer' }}>
+                            <button type="button" className="position-relative border-0 bg-transparent p-0" onClick={() => navigate('/applications')} aria-label={`Notifications${unreadNotifications ? `, ${unreadNotifications} unread` : ''}`} style={{ cursor: 'pointer' }}>
                                 <GoBell size={18} className="text-secondary" />
-                                <span
+                                {unreadNotifications > 0 && <span
                                     className="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"
                                     style={{ width: '7px', height: '7px', backgroundColor: '#A0522D !important' }}
-                                ></span>
-                            </div>
+                                ></span>}
+                            </button>
 
                             <div className="vr text-muted opacity-25" style={{ height: '24px' }}></div>
 
@@ -86,7 +94,7 @@ function Header() {
                                     <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#1A1A1A', lineHeight: '1.2' }}>{currentAccount?.name || 'Guest'}</span>
                                     <span style={{ fontSize: '11px', color: '#777', lineHeight: '1.2' }}>{currentAccount?.role || 'Not signed in'}</span>
                                 </div>
-                                {currentAccount ? <button type="button" className="btn btn-sm btn-outline-secondary ms-1" onClick={logout}>Log out</button> : <>
+                                {currentAccount ? <button type="button" className="btn btn-sm btn-outline-secondary ms-1" onClick={handleLogout}>Log out</button> : <>
                                     <Nav.Link href="/signup" className="text-dark p-0" style={{ fontSize: '12px' }}>Sign up</Nav.Link>
                                 </>}
                             </div>
