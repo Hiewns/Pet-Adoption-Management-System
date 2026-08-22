@@ -167,14 +167,6 @@ function ApplicationReview() {
                         Review and process adoption requests
                     </p>
                 </Col>
-                <Col xs="auto">
-                    <Button 
-                        variant="dark" 
-                        style={{ backgroundColor: "#A0522D", border: "none", borderRadius: "10px", padding: "8px 18px" }}
-                    >
-                        <i className="bi bi-file-earmark-text me-2"></i> Export
-                    </Button>
-                </Col>
             </Row>
 
             {/* STATISTICS CARDS */}
