@@ -47,7 +47,7 @@ function Header() {
                             <Nav.Link href="/pets" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Pets</Nav.Link>
                             <Nav.Link href="/applications" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Applications</Nav.Link>
                             <Nav.Link href="/shelters" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Shelters</Nav.Link>
-                            <Nav.Link href="/reports" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Reports</Nav.Link>
+                            {currentAccount?.role === 'admin' && <Nav.Link href="/reports" className="text-muted px-3" style={{ fontSize: '14px', fontWeight: '500' }}>Reports</Nav.Link>}
                         </Nav>
 
                         {/* Right Side: Notification & User Profile */}

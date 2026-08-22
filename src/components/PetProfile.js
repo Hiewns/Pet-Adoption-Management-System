@@ -1,4 +1,5 @@
-import { Button, Card, Col, Container, Row, Badge } from "react-bootstrap";
+import { useState } from "react";
+import { Alert, Button, Card, Col, Container, Form, Row, Badge } from "react-bootstrap";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { usePetAdoption } from "../hooks/usePetAdoption";
 
@@ -13,8 +14,33 @@ function formatAge(ageMonths) {
 function PetProfile() {
     const { petId } = useParams();
     const navigate = useNavigate();
-    const { pets } = usePetAdoption();
+    const { pets, currentAccount, createApplication } = usePetAdoption();
+    const [showApplicationForm, setShowApplicationForm] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
+    const [submitted, setSubmitted] = useState(false);
     const pet = pets.find(item => String(item.id) === petId);
+
+    const handleApplicationSubmit = async event => {
+        event.preventDefault();
+        setError("");
+        setIsSubmitting(true);
+        const result = await createApplication({
+            applicationId: `APP-${Date.now().toString().slice(-6)}`,
+            petId: Number(pet.id),
+            applicantName: currentAccount.name,
+            applicantEmail: currentAccount.email,
+            submitted: new Date().toISOString().slice(0, 10),
+            status: "Pending"
+        });
+        setIsSubmitting(false);
+        if (result.success) {
+            setSubmitted(true);
+            setShowApplicationForm(false);
+        } else {
+            setError(result.error);
+        }
+    };
 
     if (!pet) {
         return (
@@ -50,9 +76,19 @@ function PetProfile() {
                         <Col xs={6}><Card className="border-0 bg-light"><Card.Body><small className="text-muted d-block">Color</small><strong>{pet.color || "Not listed"}</strong></Card.Body></Card></Col>
                         <Col xs={6}><Card className="border-0 bg-light"><Card.Body><small className="text-muted d-block">Pet ID</small><strong>#{pet.id}</strong></Card.Body></Card></Col>
                     </Row>
-                    <Button variant="dark" disabled={pet.status !== "Available"} onClick={() => navigate("/applications")}>
-                        {pet.status === "Available" ? "Start adoption application" : "Currently unavailable"}
+                    <Button variant="dark" disabled={pet.status !== "Available" || !currentAccount || submitted} onClick={() => setShowApplicationForm(true)}>
+                        {submitted ? "Application submitted" : pet.status === "Available" ? "Apply to adopt" : "Currently unavailable"}
                     </Button>
+                    {!currentAccount && pet.status === "Available" && <p className="text-muted small mt-2 mb-0">Please log in to apply.</p>}
+                    {error && <Alert variant="danger" className="mt-3">{error}</Alert>}
+                    {showApplicationForm && <Card className="border-0 bg-light mt-4"><Card.Body>
+                        <h2 className="h5">Application for {pet.name}</h2>
+                        <p className="text-muted small">Submitting as {currentAccount.email}</p>
+                        <Form onSubmit={handleApplicationSubmit}>
+                            <Button variant="dark" type="submit" disabled={isSubmitting}>{isSubmitting ? "Submitting..." : "Confirm application"}</Button>
+                            <Button variant="link" type="button" className="text-dark" onClick={() => setShowApplicationForm(false)}>Cancel</Button>
+                        </Form>
+                    </Card.Body></Card>}
                 </Col>
             </Row>
         </Container>

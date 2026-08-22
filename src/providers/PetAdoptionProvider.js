@@ -119,6 +119,17 @@ export default function PetAdoptionProvider({ children }) {
         }
     };
 
+    const createApplication = async (application) => {
+        try {
+            const response = await axios.post(`${API_URL}/applications`, application);
+            setApplications(current => [response.data, ...current]);
+            return { success: true, application: response.data };
+        } catch (err) {
+            console.error("Failed to create application:", err);
+            return { success: false, error: "Unable to submit the application right now." };
+        }
+    };
+
     //----------------------------------------------------------------------------------Shelters
 
     const refreshShelters = async () => {
@@ -164,6 +175,7 @@ export default function PetAdoptionProvider({ children }) {
                 applications,
                 refreshApplications,
                 updateApplicationStatus,
+                createApplication,
                 shelters,
                 refreshShelters,
                 addShelter,

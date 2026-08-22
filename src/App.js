@@ -8,6 +8,12 @@ import Shelters from "./components/Shelters";
 import Reports from "./components/Reports";
 import AuthPage from "./components/AuthPage";
 import PetProfile from "./components/PetProfile";
+import { usePetAdoption } from "./hooks/usePetAdoption";
+
+function AdminOnly({ children }) {
+  const { currentAccount } = usePetAdoption();
+  return currentAccount?.role === "admin" ? children : <Navigate to="/home" replace />;
+}
 
 function App() {
   return (
@@ -19,7 +25,7 @@ function App() {
             <Route path="/home" element={<Home />} />
             <Route path="/pets" element={<PetList />} />
             <Route path="/shelters" element={<Shelters />} />
-            <Route path="/reports" element={<Reports />} />
+            <Route path="/reports" element={<AdminOnly><Reports /></AdminOnly>} />
             <Route path="/applications" element={<Applications />} />
             <Route path="/pets/:petId" element={<PetProfile />} />
             <Route path="/login" element={<AuthPage mode="login" />} />

@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
-    Badge,
     Button,
     Card,
     Col,
@@ -13,7 +12,34 @@ import {
 import { usePetAdoption } from "../hooks/usePetAdoption";
 import { GoSearch, GoClock, GoInfo, GoCheck, GoX } from "react-icons/go";
 
-function Applications() {
+function CustomerApplicationReview() {
+    const { applications, pets, currentAccount } = usePetAdoption();
+    const ownApplications = applications.filter(application => application.applicantEmail === currentAccount.email);
+
+    return (
+        <Container className="py-5">
+            <h1 className="h3 fw-bold mb-2">My applications</h1>
+            {ownApplications.length === 0 ? (
+                <p className="text-muted">You have no pending application</p>
+            ) : (
+                <Row className="g-3 mt-2">
+                    {ownApplications.map(application => {
+                        const pet = pets.find(item => String(item.id) === String(application.petId));
+                        return <Col xs={12} md={6} key={application.id}>
+                            <Card className="border-0 shadow-sm"><Card.Body>
+                                <h2 className="h5 mb-1">{pet?.name || "Unknown pet"}</h2>
+                                <p className="text-muted mb-2">{application.applicationId}</p>
+                                <span className="badge text-bg-secondary">{application.status}</span>
+                            </Card.Body></Card>
+                        </Col>;
+                    })}
+                </Row>
+            )}
+        </Container>
+    );
+}
+
+function ApplicationReview() {
     const {
         applications,
         pets,
@@ -25,11 +51,11 @@ function Applications() {
     const [sortOrder, setSortOrder] = useState("newest");
     const [selectedApplication, setSelectedApplication] = useState(null);
 
-    const getPet = (petId) => {
+    const getPet = useCallback((petId) => {
         return pets.find(
             pet => String(pet.id) === String(petId)
         );
-    };
+    }, [pets]);
 
     // STATISTICS
     const total = applications.length;
@@ -66,7 +92,7 @@ function Applications() {
         });
 
         return result;
-    }, [applications, pets, search, activeTab, sortOrder]);
+    }, [applications, getPet, search, activeTab, sortOrder]);
 
     const getStatusStyle = (status) => {
         switch (status) {
@@ -452,6 +478,16 @@ function Applications() {
             </Row>
         </Container>
     );
+}
+
+function Applications() {
+    const { currentAccount } = usePetAdoption();
+
+    if (currentAccount?.role === "customer") {
+        return <CustomerApplicationReview />;
+    }
+
+    return <ApplicationReview />;
 }
 
 export default Applications;
