@@ -836,6 +836,78 @@
       "status": "Active"
     }
   ],
+  "shelters": [
+    {
+      "id": "1",
+      "name": "Austin Central Animal Shelter",
+      "city": "Austin, TX",
+      "address": "Austin, TX",
+      "status": "Active",
+      "capacity": 45,
+      "housed": 38,
+      "petsThisMonth": 12,
+      "adoptionsThisMonth": 9,
+      "contactName": "Maria Gonzalez",
+      "phone": "(512) 974-2000",
+      "email": "central@pawpath.org"
+    },
+    {
+      "id": "2",
+      "name": "East Side Rescue",
+      "city": "Austin, TX",
+      "address": "Austin, TX",
+      "status": "Active",
+      "capacity": 30,
+      "housed": 28,
+      "petsThisMonth": 8,
+      "adoptionsThisMonth": 7,
+      "contactName": "Devon Akins",
+      "phone": "(512) 555-0182",
+      "email": "eastside@pawpath.org"
+    },
+    {
+      "id": "3",
+      "name": "South Branch Humane Society",
+      "city": "Austin, TX",
+      "address": "Austin, TX",
+      "status": "Active",
+      "capacity": 35,
+      "housed": 22,
+      "petsThisMonth": 6,
+      "adoptionsThisMonth": 5,
+      "contactName": "Lena Park",
+      "phone": "(512) 555-0241",
+      "email": "south@pawpath.org"
+    },
+    {
+      "id": "4",
+      "name": "North Austin Pet Haven",
+      "city": "Austin, TX",
+      "address": "Austin, TX",
+      "status": "Active",
+      "capacity": 40,
+      "housed": 30,
+      "petsThisMonth": 10,
+      "adoptionsThisMonth": 8,
+      "contactName": "Sam Reynolds",
+      "phone": "(512) 555-0395",
+      "email": "north@pawpath.org"
+    },
+    {
+      "id": "5",
+      "name": "Capital City Animal Sanctuary",
+      "city": "Austin, TX",
+      "address": "Austin, TX",
+      "status": "Maintenance",
+      "capacity": 45,
+      "housed": 24,
+      "petsThisMonth": 5,
+      "adoptionsThisMonth": 4,
+      "contactName": "Jordan Smith",
+      "phone": "(512) 555-0488",
+      "email": "capital@pawpath.org"
+    }
+  ],
   "reports": {
     "summary": {
       "adoptions": 143,
@@ -899,78 +971,6 @@
         "applications": 33,
         "successRate": "79%",
         "avgDays": "26d"
-      }
-    ],
-    "shelters": [
-      {
-        "id": "1",
-        "name": "Austin Central Animal Shelter",
-        "city": "Austin, TX",
-        "address": "Austin, TX",
-        "status": "Active",
-        "capacity": 45,
-        "housed": 38,
-        "petsThisMonth": 12,
-        "adoptionsThisMonth": 9,
-        "contactName": "Maria Gonzalez",
-        "phone": "(512) 974-2000",
-        "email": "central@pawpath.org"
-      },
-      {
-        "id": "2",
-        "name": "East Side Rescue",
-        "city": "Austin, TX",
-        "address": "Austin, TX",
-        "status": "Active",
-        "capacity": 30,
-        "housed": 28,
-        "petsThisMonth": 8,
-        "adoptionsThisMonth": 7,
-        "contactName": "Devon Akins",
-        "phone": "(512) 555-0182",
-        "email": "eastside@pawpath.org"
-      },
-      {
-        "id": "3",
-        "name": "South Branch Humane Society",
-        "city": "Austin, TX",
-        "address": "Austin, TX",
-        "status": "Active",
-        "capacity": 35,
-        "housed": 22,
-        "petsThisMonth": 6,
-        "adoptionsThisMonth": 5,
-        "contactName": "Lena Park",
-        "phone": "(512) 555-0241",
-        "email": "south@pawpath.org"
-      },
-      {
-        "id": "4",
-        "name": "North Austin Pet Haven",
-        "city": "Austin, TX",
-        "address": "Austin, TX",
-        "status": "Active",
-        "capacity": 40,
-        "housed": 30,
-        "petsThisMonth": 10,
-        "adoptionsThisMonth": 8,
-        "contactName": "Sam Reynolds",
-        "phone": "(512) 555-0395",
-        "email": "north@pawpath.org"
-      },
-      {
-        "id": "5",
-        "name": "Capital City Animal Sanctuary",
-        "city": "Austin, TX",
-        "address": "Austin, TX",
-        "status": "Maintenance",
-        "capacity": 45,
-        "housed": 24,
-        "petsThisMonth": 5,
-        "adoptionsThisMonth": 4,
-        "contactName": "Jordan Smith",
-        "phone": "(512) 555-0488",
-        "email": "capital@pawpath.org"
       }
     ]
   }
