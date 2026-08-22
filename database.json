@@ -749,7 +749,10 @@
       "applicantName": "Sarah Chen",
       "applicantEmail": "sarah.chen@email.com",
       "submitted": "2026-08-19",
-      "status": "Pending"
+      "status": "In Review",
+      "infoRequest": "where u at?",
+      "notificationRead": true,
+      "infoResponse": "dadwegrg"
     },
     {
       "id": 2,
@@ -831,6 +834,39 @@
       "applicantEmail": "emma.w@email.com",
       "submitted": "2026-08-10",
       "status": "In Review"
+    },
+    {
+      "id": 11,
+      "applicationId": "APP-0042",
+      "petId": 14,
+      "applicantName": "Sarah Chen",
+      "applicantEmail": "sarah.chen@email.com",
+      "submitted": "2026-08-20",
+      "applicationType": "Meet & Greet",
+      "meetAndGreetDate": "2026-08-27",
+      "status": "Pending"
+    },
+    {
+      "id": 12,
+      "applicationId": "APP-0043",
+      "petId": 6,
+      "applicantName": "Marcus Webb",
+      "applicantEmail": "m.webb@email.com",
+      "submitted": "2026-08-20",
+      "applicationType": "Meet & Greet",
+      "meetAndGreetDate": "2026-08-29",
+      "status": "In Review"
+    },
+    {
+      "id": 13,
+      "applicationId": "APP-0044",
+      "petId": 40,
+      "applicantName": "Jordan Harley",
+      "applicantEmail": "j.harley@email.com",
+      "submitted": "2026-08-21",
+      "applicationType": "Meet & Greet",
+      "meetAndGreetDate": "2026-08-30",
+      "status": "Approved"
     }
   ],
   "accounts": [
