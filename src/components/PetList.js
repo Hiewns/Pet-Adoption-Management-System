@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Card, Col, Container, Row, Button, Badge, Form, Pagination } from 'react-bootstrap'
+import { Card, Col, Container, Row, Button, Badge, Form, Pagination, Modal } from 'react-bootstrap'
 import { usePetAdoption } from '../hooks/usePetAdoption'
 import { GoHeart } from 'react-icons/go'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -9,7 +9,7 @@ const statuses = ['All Statuses', 'Available', 'Adopted']
 const petsPerPage = 9
 
 function PetList() {
-    const { pets, shelters } = usePetAdoption()
+    const { pets, shelters, currentAccount, createPet, updatePets, deletePet } = usePetAdoption()
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const [searchText, setSearchText] = useState(() => searchParams.get('search') || '')
@@ -18,6 +18,10 @@ function PetList() {
     const [selectedShelter, setSelectedShelter] = useState('All Shelters')
     const [ageSort, setAgeSort] = useState('none')
     const [currentPage, setCurrentPage] = useState(1)
+    const [showPetForm, setShowPetForm] = useState(false)
+    const [editingPet, setEditingPet] = useState(null)
+    const [petForm, setPetForm] = useState({ name: '', species: 'Dog', breed: '', ageMonths: '', gender: '', color: '', description: '', image: '', status: 'Available', shelterId: '' })
+    const isAdmin = currentAccount?.role === 'admin'
 
     const filteredPets = useMemo(() => {
         const query = searchText.trim().toLowerCase()
@@ -50,6 +54,23 @@ function PetList() {
         return filteredPets.slice(start, start + petsPerPage)
     }, [filteredPets, currentPage])
 
+    const openPetForm = pet => {
+        setEditingPet(pet || null)
+        setPetForm(pet ? { ...pet, ageMonths: String(pet.ageMonths || '') } : { name: '', species: 'Dog', breed: '', ageMonths: '', gender: '', color: '', description: '', image: '', status: 'Available', shelterId: shelters[0]?.id || '' })
+        setShowPetForm(true)
+    }
+
+    const handlePetSubmit = async event => {
+        event.preventDefault()
+        const data = { ...petForm, ageMonths: Number(petForm.ageMonths), shelterId: String(petForm.shelterId) }
+        const result = editingPet ? await updatePets({ ...data, id: editingPet.id }) : await createPet(data)
+        if (result?.success !== false) setShowPetForm(false)
+    }
+
+    const handlePetDelete = async pet => {
+        if (window.confirm(`Delete ${pet.name}?`)) await deletePet(pet.id)
+    }
+
     useEffect(() => {
         setCurrentPage(1)
     }, [searchText, selectedCategory, selectedStatus, selectedShelter, ageSort])
@@ -64,7 +85,10 @@ function PetList() {
         <Container className="py-4">
             <div className="mb-4">
                 <h2>Available Pets</h2>
-                <p className="text-muted">{filteredPets.length} animals ready for a new home</p>
+                <div className="d-flex justify-content-between align-items-center">
+                    <p className="text-muted">{filteredPets.length} animals ready for a new home</p>
+                    {isAdmin && <Button variant="dark" onClick={() => openPetForm()}>Add pet</Button>}
+                </div>
 
                 <Row className="g-2 mb-3">
                     <Col md={8} lg={6}>
@@ -166,6 +190,10 @@ function PetList() {
                                 >
                                     View Profile
                                 </Button>
+                                {isAdmin && <div className="d-flex gap-2 mt-2">
+                                    <Button size="sm" variant="outline-secondary" className="flex-grow-1" onClick={() => openPetForm(pet)}>Edit</Button>
+                                    <Button size="sm" variant="outline-danger" className="flex-grow-1" onClick={() => handlePetDelete(pet)}>Delete</Button>
+                                </div>}
                             </Card.Body>
                         </Card>
                     </Col>
@@ -191,6 +219,24 @@ function PetList() {
                     onClick={() => setCurrentPage(page => page + 1)}
                 />
             </Pagination>}
+
+            <Modal show={showPetForm} onHide={() => setShowPetForm(false)} centered>
+                <Modal.Header closeButton><Modal.Title>{editingPet ? 'Edit pet' : 'Add pet'}</Modal.Title></Modal.Header>
+                <Form onSubmit={handlePetSubmit}>
+                    <Modal.Body>
+                        <Row className="g-2">
+                            {['name', 'breed', 'ageMonths', 'gender', 'color', 'image'].map(field => <Col md={field === 'name' || field === 'breed' ? 6 : 4} key={field}>
+                                <Form.Group><Form.Label>{field === 'ageMonths' ? 'Age (months)' : field[0].toUpperCase() + field.slice(1)}</Form.Label><Form.Control required={['name', 'breed', 'ageMonths'].includes(field)} type={field === 'ageMonths' ? 'number' : 'text'} value={petForm[field] || ''} onChange={event => setPetForm({ ...petForm, [field]: event.target.value })} /></Form.Group>
+                            </Col>)}
+                            <Col md={6}><Form.Group><Form.Label>Species</Form.Label><Form.Select value={petForm.species} onChange={event => setPetForm({ ...petForm, species: event.target.value })}><option>Dog</option><option>Cat</option><option>Rabbit</option></Form.Select></Form.Group></Col>
+                            <Col md={6}><Form.Group><Form.Label>Status</Form.Label><Form.Select value={petForm.status} onChange={event => setPetForm({ ...petForm, status: event.target.value })}><option>Available</option><option>Adopted</option></Form.Select></Form.Group></Col>
+                            <Col md={12}><Form.Group><Form.Label>Shelter</Form.Label><Form.Select value={petForm.shelterId} onChange={event => setPetForm({ ...petForm, shelterId: event.target.value })} required>{shelters.map(shelter => <option key={shelter.id} value={shelter.id}>{shelter.name}</option>)}</Form.Select></Form.Group></Col>
+                            <Col md={12}><Form.Group><Form.Label>Description</Form.Label><Form.Control as="textarea" rows={2} value={petForm.description || ''} onChange={event => setPetForm({ ...petForm, description: event.target.value })} /></Form.Group></Col>
+                        </Row>
+                    </Modal.Body>
+                    <Modal.Footer><Button variant="secondary" onClick={() => setShowPetForm(false)}>Cancel</Button><Button variant="dark" type="submit">Save</Button></Modal.Footer>
+                </Form>
+            </Modal>
         </Container>
     )
 }

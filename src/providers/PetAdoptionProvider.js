@@ -89,6 +89,28 @@ export default function PetAdoptionProvider({ children }) {
         }
     };
 
+    const createPet = async (newPet) => {
+        try {
+            const response = await axios.post(`${API_URL}/pets`, newPet);
+            setPets(current => [...current, response.data]);
+            return { success: true, pet: response.data };
+        } catch (err) {
+            console.error("Failed to add pet:", err);
+            return { success: false };
+        }
+    };
+
+    const deletePet = async (id) => {
+        try {
+            await axios.delete(`${API_URL}/pets/${id}`);
+            setPets(current => current.filter(pet => String(pet.id) !== String(id)));
+            return { success: true };
+        } catch (err) {
+            console.error("Failed to delete pet:", err);
+            return { success: false };
+        }
+    };
+
     //----------------------------------------------------------------------------------Applications
 
     const refreshApplications = async () => {
@@ -116,6 +138,45 @@ export default function PetAdoptionProvider({ children }) {
             );
         } catch (err) {
             console.error("Failed to update application:", err);
+        }
+    };
+
+    const requestMoreInfo = async (id, message) => {
+        try {
+            const response = await axios.patch(`${API_URL}/applications/${id}`, {
+                status: "More Info Required",
+                infoRequest: message,
+                notificationRead: false
+            });
+            setApplications(current => current.map(app => String(app.id) === String(id) ? response.data : app));
+            return { success: true, application: response.data };
+        } catch (err) {
+            console.error("Failed to request more information:", err);
+            return { success: false };
+        }
+    };
+
+    const markNotificationRead = async id => {
+        try {
+            const response = await axios.patch(`${API_URL}/applications/${id}`, { notificationRead: true });
+            setApplications(current => current.map(app => String(app.id) === String(id) ? response.data : app));
+        } catch (err) {
+            console.error("Failed to mark notification as read:", err);
+        }
+    };
+
+    const respondToInfoRequest = async (id, responseText) => {
+        try {
+            const response = await axios.patch(`${API_URL}/applications/${id}`, {
+                status: "In Review",
+                infoResponse: responseText,
+                notificationRead: true
+            });
+            setApplications(current => current.map(app => String(app.id) === String(id) ? response.data : app));
+            return { success: true, application: response.data };
+        } catch (err) {
+            console.error("Failed to submit additional information:", err);
+            return { success: false, error: "Unable to submit your information right now." };
         }
     };
 
@@ -149,6 +210,28 @@ export default function PetAdoptionProvider({ children }) {
             console.error("Failed to add shelter:", err);
         }
     };
+
+    const updateShelter = async (updatedShelter) => {
+        try {
+            const response = await axios.put(`${API_URL}/shelters/${updatedShelter.id}`, updatedShelter);
+            setShelters(current => current.map(shelter => String(shelter.id) === String(updatedShelter.id) ? response.data : shelter));
+            return { success: true, shelter: response.data };
+        } catch (err) {
+            console.error("Failed to update shelter:", err);
+            return { success: false };
+        }
+    };
+
+    const deleteShelter = async (id) => {
+        try {
+            await axios.delete(`${API_URL}/shelters/${id}`);
+            setShelters(current => current.filter(shelter => String(shelter.id) !== String(id)));
+            return { success: true };
+        } catch (err) {
+            console.error("Failed to delete shelter:", err);
+            return { success: false };
+        }
+    };
     //----------------------------------------------------------------------------------Reports
     const refreshReports = async () => {
         try {
@@ -172,13 +255,20 @@ export default function PetAdoptionProvider({ children }) {
                 pets,
                 refreshPets,
                 updatePets,
+                createPet,
+                deletePet,
                 applications,
                 refreshApplications,
                 updateApplicationStatus,
+                requestMoreInfo,
+                markNotificationRead,
+                respondToInfoRequest,
                 createApplication,
                 shelters,
                 refreshShelters,
                 addShelter,
+                updateShelter,
+                deleteShelter,
                 refreshReports,
                 reports,
                 currentAccount,

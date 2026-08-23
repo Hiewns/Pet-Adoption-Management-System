@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
 import { PetAdoptionContext } from "../context/PetAdoptionContext";
 import { 
-  Container, Row, Col, Card, Button, Form, 
+  Container, Row, Col, Card, Button, Form, Modal, 
   ProgressBar, Badge, InputGroup 
 } from "react-bootstrap";
 import { 
@@ -10,9 +10,30 @@ import {
 } from "react-icons/fa";
 
 export default function Shelters() {
-  const { shelters } = useContext(PetAdoptionContext);
+  const { shelters, currentAccount, addShelter, updateShelter, deleteShelter } = useContext(PetAdoptionContext);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("All");
+  const [showForm, setShowForm] = useState(false);
+  const [editingShelter, setEditingShelter] = useState(null);
+  const [shelterForm, setShelterForm] = useState({ name: "", city: "", address: "", status: "Active", capacity: "", housed: "", petsThisMonth: "", adoptionsThisMonth: "", contactName: "", phone: "", email: "" });
+  const isAdmin = currentAccount?.role === "admin";
+
+  const openShelterForm = shelter => {
+    setEditingShelter(shelter || null);
+    setShelterForm(shelter ? { ...shelter } : { name: "", city: "", address: "", status: "Active", capacity: "", housed: "", petsThisMonth: "", adoptionsThisMonth: "", contactName: "", phone: "", email: "" });
+    setShowForm(true);
+  };
+
+  const handleShelterSubmit = async event => {
+    event.preventDefault();
+    const data = { ...shelterForm, capacity: Number(shelterForm.capacity), housed: Number(shelterForm.housed), petsThisMonth: Number(shelterForm.petsThisMonth), adoptionsThisMonth: Number(shelterForm.adoptionsThisMonth) };
+    const result = editingShelter ? await updateShelter({ ...data, id: editingShelter.id }) : await addShelter(data);
+    if (result?.success !== false) setShowForm(false);
+  };
+
+  const handleShelterDelete = async shelter => {
+    if (window.confirm(`Delete ${shelter.name}?`)) await deleteShelter(shelter.id);
+  };
 
   // Summary Metrics
   const totalShelters = shelters.length;
@@ -46,9 +67,9 @@ export default function Shelters() {
             <h1 className="fw-serif fw-bold text-dark mb-1" style={{ fontSize: "2.25rem" }}>Shelters</h1>
             <p className="text-muted mb-0">{totalShelters} partner locations across the network</p>
           </div>
-          <Button style={{ backgroundColor: "#A35C3E", borderColor: "#A35C3E" }} className="d-flex align-items-center gap-2 px-3 py-2">
+          {isAdmin && <Button onClick={() => openShelterForm()} style={{ backgroundColor: "#A35C3E", borderColor: "#A35C3E" }} className="d-flex align-items-center gap-2 px-3 py-2">
             <FaPlus size={16} /> Add Shelter
-          </Button>
+          </Button>}
         </div>
 
         {/* Top Summary Cards */}
@@ -213,6 +234,10 @@ export default function Shelters() {
                     <p className="d-flex align-items-center gap-2 text-muted mb-0">
                       <FaEnvelope size={11} /> {shelter.email}
                     </p>
+                    {isAdmin && <div className="d-flex gap-2 mt-3">
+                      <Button size="sm" variant="outline-secondary" className="flex-grow-1" onClick={() => openShelterForm(shelter)}>Edit</Button>
+                      <Button size="sm" variant="outline-danger" className="flex-grow-1" onClick={() => handleShelterDelete(shelter)}>Delete</Button>
+                    </div>}
                   </Card.Footer>
                 </Card>
               </Col>
@@ -221,6 +246,18 @@ export default function Shelters() {
         </Row>
 
       </Container>
+      <Modal show={showForm} onHide={() => setShowForm(false)} centered size="lg">
+        <Modal.Header closeButton><Modal.Title>{editingShelter ? "Edit shelter" : "Add shelter"}</Modal.Title></Modal.Header>
+        <Form onSubmit={handleShelterSubmit}>
+          <Modal.Body><Row className="g-2">
+            {[["name", "Name"], ["city", "City"], ["address", "Address"], ["contactName", "Contact name"], ["phone", "Phone"], ["email", "Email"], ["capacity", "Capacity"], ["housed", "Housed"], ["petsThisMonth", "Pets this month"], ["adoptionsThisMonth", "Adoptions this month"]].map(([field, label]) => <Col md={field === "address" || field === "name" ? 12 : 6} key={field}>
+              <Form.Group><Form.Label>{label}</Form.Label><Form.Control required={!["petsThisMonth", "adoptionsThisMonth"].includes(field)} type={field === "email" ? "email" : ["capacity", "housed", "petsThisMonth", "adoptionsThisMonth"].includes(field) ? "number" : "text"} value={shelterForm[field] || ""} onChange={event => setShelterForm({ ...shelterForm, [field]: event.target.value })} /></Form.Group>
+            </Col>)}
+            <Col md={6}><Form.Group><Form.Label>Status</Form.Label><Form.Select value={shelterForm.status} onChange={event => setShelterForm({ ...shelterForm, status: event.target.value })}><option>Active</option><option>Maintenance</option></Form.Select></Form.Group></Col>
+          </Row></Modal.Body>
+          <Modal.Footer><Button variant="secondary" onClick={() => setShowForm(false)}>Cancel</Button><Button variant="dark" type="submit">Save</Button></Modal.Footer>
+        </Form>
+      </Modal>
     </div>
   );
 }

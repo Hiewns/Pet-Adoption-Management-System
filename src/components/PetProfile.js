@@ -16,6 +16,8 @@ function PetProfile() {
     const navigate = useNavigate();
     const { pets, currentAccount, createApplication } = usePetAdoption();
     const [showApplicationForm, setShowApplicationForm] = useState(false);
+    const [applicationType, setApplicationType] = useState("Adoption");
+    const [meetAndGreetDate, setMeetAndGreetDate] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(false);
@@ -31,6 +33,8 @@ function PetProfile() {
             applicantName: currentAccount.name,
             applicantEmail: currentAccount.email,
             submitted: new Date().toISOString().slice(0, 10),
+            applicationType,
+            meetAndGreetDate: applicationType === "Meet & Greet" ? meetAndGreetDate : null,
             status: "Pending"
         });
         setIsSubmitting(false);
@@ -76,15 +80,22 @@ function PetProfile() {
                         <Col xs={6}><Card className="border-0 bg-light"><Card.Body><small className="text-muted d-block">Color</small><strong>{pet.color || "Not listed"}</strong></Card.Body></Card></Col>
                         <Col xs={6}><Card className="border-0 bg-light"><Card.Body><small className="text-muted d-block">Pet ID</small><strong>#{pet.id}</strong></Card.Body></Card></Col>
                     </Row>
-                    <Button variant="dark" disabled={pet.status !== "Available" || !currentAccount || submitted} onClick={() => setShowApplicationForm(true)}>
+                    <Button variant="dark" disabled={pet.status !== "Available" || !currentAccount || submitted} onClick={() => { setApplicationType("Adoption"); setShowApplicationForm(true); }}>
                         {submitted ? "Application submitted" : pet.status === "Available" ? "Apply to adopt" : "Currently unavailable"}
+                    </Button>
+                    <Button variant="outline-dark" className="ms-2" disabled={pet.status !== "Available" || !currentAccount || submitted} onClick={() => { setApplicationType("Meet & Greet"); setShowApplicationForm(true); }}>
+                        Request Meet & Greet
                     </Button>
                     {!currentAccount && pet.status === "Available" && <p className="text-muted small mt-2 mb-0">Please log in to apply.</p>}
                     {error && <Alert variant="danger" className="mt-3">{error}</Alert>}
                     {showApplicationForm && <Card className="border-0 bg-light mt-4"><Card.Body>
-                        <h2 className="h5">Application for {pet.name}</h2>
+                        <h2 className="h5">{applicationType} for {pet.name}</h2>
                         <p className="text-muted small">Submitting as {currentAccount.email}</p>
                         <Form onSubmit={handleApplicationSubmit}>
+                            {applicationType === "Meet & Greet" && <Form.Group className="mb-3">
+                                <Form.Label>Preferred date</Form.Label>
+                                <Form.Control type="date" min={new Date().toISOString().slice(0, 10)} value={meetAndGreetDate} onChange={event => setMeetAndGreetDate(event.target.value)} required />
+                            </Form.Group>}
                             <Button variant="dark" type="submit" disabled={isSubmitting}>{isSubmitting ? "Submitting..." : "Confirm application"}</Button>
                             <Button variant="link" type="button" className="text-dark" onClick={() => setShowApplicationForm(false)}>Cancel</Button>
                         </Form>

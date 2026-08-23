@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
     Button,
     Card,
@@ -12,9 +12,41 @@ import {
 import { usePetAdoption } from "../hooks/usePetAdoption";
 import { GoSearch, GoClock, GoInfo, GoCheck, GoX } from "react-icons/go";
 
+const applicationTypes = ["All Types", "Adoption", "Meet & Greet"];
+
+const applicationTypeStyle = type => type === "Meet & Greet"
+    ? { backgroundColor: "#dbeafe", color: "#1d4ed8" }
+    : { backgroundColor: "#f3f4f6", color: "#374151" };
+
 function CustomerApplicationReview() {
-    const { applications, pets, currentAccount } = usePetAdoption();
+    const { applications, pets, currentAccount, markNotificationRead, respondToInfoRequest } = usePetAdoption();
+    const [responseText, setResponseText] = useState("");
+    const [respondingTo, setRespondingTo] = useState(null);
+    const [isResponding, setIsResponding] = useState(false);
+    const [responseError, setResponseError] = useState("");
     const ownApplications = applications.filter(application => application.applicantEmail === currentAccount.email);
+
+    useEffect(() => {
+        applications
+            .filter(application => application.applicantEmail === currentAccount.email)
+            .filter(application => application.status === "More Info Required" && application.notificationRead !== true)
+            .forEach(application => markNotificationRead(application.id));
+    }, [applications, currentAccount.email, markNotificationRead]);
+
+    const handleInfoResponse = async event => {
+        event.preventDefault();
+        if (!responseText.trim()) return;
+        setIsResponding(true);
+        setResponseError("");
+        const result = await respondToInfoRequest(respondingTo, responseText.trim());
+        setIsResponding(false);
+        if (result.success) {
+            setResponseText("");
+            setRespondingTo(null);
+        } else {
+            setResponseError(result.error);
+        }
+    };
 
     return (
         <Container className="py-5">
@@ -29,7 +61,18 @@ function CustomerApplicationReview() {
                             <Card className="border-0 shadow-sm"><Card.Body>
                                 <h2 className="h5 mb-1">{pet?.name || "Unknown pet"}</h2>
                                 <p className="text-muted mb-2">{application.applicationId}</p>
+                                <span className="badge rounded-pill me-2" style={applicationTypeStyle(application.applicationType)}>{application.applicationType || "Adoption"}</span>
+                                {application.meetAndGreetDate && <p className="small mb-2">Preferred date: {application.meetAndGreetDate}</p>}
+                                {application.infoRequest && <div className="alert alert-warning py-2 mt-2 mb-2"><strong>More information requested:</strong> {application.infoRequest}</div>}
+                                {application.infoResponse && <div className="alert alert-success py-2 mt-2 mb-2"><strong>Your response:</strong> {application.infoResponse}</div>}
                                 <span className="badge text-bg-secondary">{application.status}</span>
+                                {application.status === "More Info Required" && <>
+                                    {respondingTo === application.id ? <Form onSubmit={handleInfoResponse} className="mt-3">
+                                        <Form.Control as="textarea" rows={3} value={responseText} onChange={event => setResponseText(event.target.value)} placeholder="Provide the requested information..." required />
+                                        {responseError && <div className="text-danger small mt-2">{responseError}</div>}
+                                        <div className="mt-2"><Button size="sm" variant="dark" type="submit" disabled={isResponding}>{isResponding ? "Sending..." : "Send response"}</Button><Button size="sm" variant="link" className="text-dark" type="button" onClick={() => setRespondingTo(null)}>Cancel</Button></div>
+                                    </Form> : <Button size="sm" variant="outline-dark" className="mt-3" onClick={() => setRespondingTo(application.id)}>Provide information</Button>}
+                                </>}
                             </Card.Body></Card>
                         </Col>;
                     })}
@@ -43,12 +86,14 @@ function ApplicationReview() {
     const {
         applications,
         pets,
-        updateApplicationStatus
+        updateApplicationStatus,
+        requestMoreInfo
     } = usePetAdoption();
 
     const [search, setSearch] = useState("");
     const [activeTab, setActiveTab] = useState("All");
     const [sortOrder, setSortOrder] = useState("newest");
+    const [applicationType, setApplicationType] = useState("All Types");
     const [selectedApplication, setSelectedApplication] = useState(null);
 
     const getPet = useCallback((petId) => {
@@ -72,6 +117,10 @@ function ApplicationReview() {
             result = result.filter(app => app.status === activeTab);
         }
 
+        if (applicationType !== "All Types") {
+            result = result.filter(app => (app.applicationType || "Adoption") === applicationType);
+        }
+
         if (search.trim() !== "") {
             const keyword = search.toLowerCase();
             result = result.filter(app => {
@@ -92,7 +141,7 @@ function ApplicationReview() {
         });
 
         return result;
-    }, [applications, getPet, search, activeTab, sortOrder]);
+    }, [applications, getPet, search, activeTab, sortOrder, applicationType]);
 
     const getStatusStyle = (status) => {
         switch (status) {
@@ -104,6 +153,8 @@ function ApplicationReview() {
                 return { bg: "#f0fdf4", color: "#166534", border: "#bbf7d0" };
             case "Rejected":
                 return { bg: "#fef2f2", color: "#991b1b", border: "#fecaca" };
+            case "More Info Required":
+                return { bg: "#fff7ed", color: "#c2410c", border: "#fed7aa" };
             default:
                 return { bg: "#f3f4f6", color: "#374151", border: "#e5e7eb" };
         }
@@ -129,6 +180,13 @@ function ApplicationReview() {
         setSelectedApplication(prev =>
             prev ? { ...prev, status: "Rejected" } : null
         );
+    };
+
+    const handleRequestMoreInfo = async id => {
+        const message = window.prompt("What information should the applicant provide?");
+        if (!message?.trim()) return;
+        await requestMoreInfo(id, message.trim());
+        setSelectedApplication(prev => prev ? { ...prev, status: "More Info Required", infoRequest: message.trim() } : null);
     };
 
     const StatusBadge = ({ status }) => {
@@ -231,6 +289,16 @@ function ApplicationReview() {
                         <option value="oldest">Oldest first</option>
                     </Form.Select>
                 </Col>
+                <Col md={3}>
+                    <Form.Select
+                        value={applicationType}
+                        onChange={e => setApplicationType(e.target.value)}
+                        style={{ borderRadius: "10px", border: "1px solid #E5E7EB", boxShadow: "none" }}
+                        aria-label="Filter by application type"
+                    >
+                        {applicationTypes.map(type => <option key={type}>{type}</option>)}
+                    </Form.Select>
+                </Col>
             </Row>
 
             {/* FILTER TABS */}
@@ -306,6 +374,7 @@ function ApplicationReview() {
                                                 <span className="text-muted" style={{ fontSize: "13px" }}>
                                                     {application.applicationId}
                                                 </span>
+                                                <small className="d-block"><span className="badge rounded-pill" style={applicationTypeStyle(application.applicationType)}>{application.applicationType || "Adoption"}</span></small>
                                             </td>
                                             <td>
                                                 <div className="fw-medium text-dark">{pet?.name || "Unknown"}</div>
@@ -378,6 +447,8 @@ function ApplicationReview() {
                                 <div className="mb-4">
                                     <small className="text-muted d-block mb-2 fw-semibold" style={{ fontSize: "11px", letterSpacing: "0.5px" }}>STATUS</small>
                                     <StatusBadge status={selectedApplication.status} />
+                                    {selectedApplication.infoRequest && <div className="alert alert-warning py-2 mt-3 mb-0"><strong>Requested:</strong> {selectedApplication.infoRequest}</div>}
+                                    {selectedApplication.infoResponse && <div className="alert alert-success py-2 mt-2 mb-0"><strong>Applicant response:</strong> {selectedApplication.infoResponse}</div>}
                                 </div>
 
                                 <div className="mb-4">
@@ -430,9 +501,17 @@ function ApplicationReview() {
                                         <span className="text-muted">Reference</span>
                                         <span className="fw-medium">{selectedApplication.applicationId}</span>
                                     </div>
+                                    <div className="d-flex justify-content-between" style={{ fontSize: "14px" }}>
+                                        <span className="text-muted">Type</span>
+                                        <span className="badge rounded-pill" style={applicationTypeStyle(selectedApplication.applicationType)}>{selectedApplication.applicationType || "Adoption"}</span>
+                                    </div>
+                                    {selectedApplication.meetAndGreetDate && <div className="d-flex justify-content-between" style={{ fontSize: "14px" }}>
+                                        <span className="text-muted">Meet &amp; Greet date</span>
+                                        <span className="fw-medium">{formatDate(selectedApplication.meetAndGreetDate)}</span>
+                                    </div>}
                                 </div>
 
-                                {(selectedApplication.status === "Pending" || selectedApplication.status === "In Review") && (
+                                {(selectedApplication.status === "Pending" || selectedApplication.status === "In Review" || selectedApplication.status === "More Info Required") && (
                                     <>
                                         <Row className="g-2 mb-2">
                                             <Col>
@@ -458,6 +537,7 @@ function ApplicationReview() {
                                             variant="light"
                                             className="w-100 border-0"
                                             style={{ backgroundColor: "#F3EDE2", color: "#374151", fontWeight: "500", borderRadius: "10px" }}
+                                            onClick={() => handleRequestMoreInfo(selectedApplication.id)}
                                         >
                                             Request More Info
                                         </Button>
