@@ -97,7 +97,6 @@ function PetList() {
                             placeholder="Search by name, breed, color, or ID..."
                             value={searchText}
                             onChange={event => setSearchText(event.target.value)}
-                            aria-label="Search pets"
                         />
                     </Col>
                     <Col md={4} lg={3}>

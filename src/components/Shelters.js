@@ -35,7 +35,7 @@ export default function Shelters() {
     if (window.confirm(`Delete ${shelter.name}?`)) await deleteShelter(shelter.id);
   };
 
-  // Summary Metrics
+  // Summary Metrics (Admin only calculations)
   const totalShelters = shelters.length;
   const activeShelters = shelters.filter(s => s.status === "Active").length;
   const totalCapacity = shelters.reduce((acc, s) => acc + (s.capacity || 0), 0);
@@ -72,60 +72,64 @@ export default function Shelters() {
           </Button>}
         </div>
 
-        {/* Top Summary Cards */}
-        <Row className="g-3 mb-4">
-          <Col md={3}>
-            <Card className="border-0 shadow-sm rounded-4 p-3 h-100">
-              <Card.Body className="p-0">
-                <span className="text-muted small fw-medium">Partner Shelters</span>
-                <h2 className="fw-serif fw-bold my-2 text-dark">{totalShelters}</h2>
-                <span className="text-muted" style={{ fontSize: "0.75rem" }}>{activeShelters} active</span>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col md={3}>
-            <Card className="border-0 shadow-sm rounded-4 p-3 h-100">
-              <Card.Body className="p-0">
-                <span className="text-muted small fw-medium">Total Capacity</span>
-                <h2 className="fw-serif fw-bold my-2 text-dark">{totalCapacity}</h2>
-                <span className="text-muted" style={{ fontSize: "0.75rem" }}>across all locations</span>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col md={3}>
-            <Card className="border-0 shadow-sm rounded-4 p-3 h-100">
-              <Card.Body className="p-0">
-                <span className="text-muted small fw-medium">Currently Housed</span>
-                <h2 className="fw-serif fw-bold my-2 text-dark">{currentlyHoused}</h2>
-                <span className="text-muted" style={{ fontSize: "0.75rem" }}>{occupancyRate}% occupancy rate</span>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col md={3}>
-            <Card className="border-0 shadow-sm rounded-4 p-3 h-100">
-              <Card.Body className="p-0">
-                <span className="text-muted small fw-medium">Available Spaces</span>
-                <h2 className="fw-serif fw-bold my-2 text-dark">{availableSpaces}</h2>
-                <span className="text-muted" style={{ fontSize: "0.75rem" }}>open beds network-wide</span>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
+        {/* Top Summary Cards (Admin Only) */}
+        {isAdmin && (
+          <Row className="g-3 mb-4">
+            <Col md={3}>
+              <Card className="border-0 shadow-sm rounded-4 p-3 h-100">
+                <Card.Body className="p-0">
+                  <span className="text-muted small fw-medium">Partner Shelters</span>
+                  <h2 className="fw-serif fw-bold my-2 text-dark">{totalShelters}</h2>
+                  <span className="text-muted" style={{ fontSize: "0.75rem" }}>{activeShelters} active</span>
+                </Card.Body>
+              </Card>
+            </Col>
+            <Col md={3}>
+              <Card className="border-0 shadow-sm rounded-4 p-3 h-100">
+                <Card.Body className="p-0">
+                  <span className="text-muted small fw-medium">Total Capacity</span>
+                  <h2 className="fw-serif fw-bold my-2 text-dark">{totalCapacity}</h2>
+                  <span className="text-muted" style={{ fontSize: "0.75rem" }}>across all locations</span>
+                </Card.Body>
+              </Card>
+            </Col>
+            <Col md={3}>
+              <Card className="border-0 shadow-sm rounded-4 p-3 h-100">
+                <Card.Body className="p-0">
+                  <span className="text-muted small fw-medium">Currently Housed</span>
+                  <h2 className="fw-serif fw-bold my-2 text-dark">{currentlyHoused}</h2>
+                  <span className="text-muted" style={{ fontSize: "0.75rem" }}>{occupancyRate}% occupancy rate</span>
+                </Card.Body>
+              </Card>
+            </Col>
+            <Col md={3}>
+              <Card className="border-0 shadow-sm rounded-4 p-3 h-100">
+                <Card.Body className="p-0">
+                  <span className="text-muted small fw-medium">Available Spaces</span>
+                  <h2 className="fw-serif fw-bold my-2 text-dark">{availableSpaces}</h2>
+                  <span className="text-muted" style={{ fontSize: "0.75rem" }}>open beds network-wide</span>
+                </Card.Body>
+              </Card>
+            </Col>
+          </Row>
+        )}
 
-        {/* Network Occupancy Bar */}
-        <Card className="border-0 shadow-sm rounded-4 p-4 mb-4">
-          <div className="d-flex justify-content-between align-items-center mb-2">
-            <span className="fw-semibold text-dark">Network Occupancy</span>
-            <span className="small fw-semibold text-secondary">{currentlyHoused} / {totalCapacity}</span>
-          </div>
-          <ProgressBar now={occupancyRate} style={{ height: "10px", backgroundColor: "#f1f1f1" }} className="rounded-pill overflow-hidden">
-            <ProgressBar striped variant="success" now={occupancyRate} className="rounded-pill" style={{ backgroundColor: "#10B981" }} />
-          </ProgressBar>
-          <div className="d-flex justify-content-between align-items-center mt-2 text-muted" style={{ fontSize: "0.75rem" }}>
-            <span>{occupancyRate}% occupied</span>
-            <span>{availableSpaces} spaces available</span>
-          </div>
-        </Card>
+        {/* Network Occupancy Bar (Admin Only) */}
+        {isAdmin && (
+          <Card className="border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <span className="fw-semibold text-dark">Network Occupancy</span>
+              <span className="small fw-semibold text-secondary">{currentlyHoused} / {totalCapacity}</span>
+            </div>
+            <ProgressBar now={occupancyRate} style={{ height: "10px", backgroundColor: "#f1f1f1" }} className="rounded-pill overflow-hidden">
+              <ProgressBar striped variant="success" now={occupancyRate} className="rounded-pill" style={{ backgroundColor: "#10B981" }} />
+            </ProgressBar>
+            <div className="d-flex justify-content-between align-items-center mt-2 text-muted" style={{ fontSize: "0.75rem" }}>
+              <span>{occupancyRate}% occupied</span>
+              <span>{availableSpaces} spaces available</span>
+            </div>
+          </Card>
+        )}
 
         {/* Search & Filter Tabs */}
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
@@ -192,36 +196,40 @@ export default function Shelters() {
                       </div>
                     </Card.Body>
 
-                    {/* Occupancy Indicator */}
-                    <Card.Body className="p-4 border-bottom border-light">
-                      <div className="d-flex justify-content-between small mb-2">
-                        <span className="text-muted fw-medium">Occupancy</span>
-                        <span className="fw-semibold text-secondary">{shelter.housed}/{shelter.capacity} ({shelterOccupancy}%)</span>
-                      </div>
-                      <ProgressBar style={{ height: "8px", backgroundColor: "#f1f1f1" }} className="rounded-pill overflow-hidden">
-                        <ProgressBar 
-                          now={shelterOccupancy} 
-                          className="rounded-pill"
-                          style={{ backgroundColor: isHighOccupancy ? '#f59e0b' : '#10B981' }} 
-                        />
-                      </ProgressBar>
-                    </Card.Body>
+                    {/* Occupancy Indicator (Admin Only) */}
+                    {isAdmin && (
+                      <Card.Body className="p-4 border-bottom border-light">
+                        <div className="d-flex justify-content-between small mb-2">
+                          <span className="text-muted fw-medium">Occupancy</span>
+                          <span className="fw-semibold text-secondary">{shelter.housed}/{shelter.capacity} ({shelterOccupancy}%)</span>
+                        </div>
+                        <ProgressBar style={{ height: "8px", backgroundColor: "#f1f1f1" }} className="rounded-pill overflow-hidden">
+                          <ProgressBar 
+                            now={shelterOccupancy} 
+                            className="rounded-pill"
+                            style={{ backgroundColor: isHighOccupancy ? '#f59e0b' : '#10B981' }} 
+                          />
+                        </ProgressBar>
+                      </Card.Body>
+                    )}
 
-                    {/* Metrics Row */}
-                    <Row className="g-0 p-4 border-bottom border-light bg-light bg-opacity-25">
-                      <Col xs={6}>
-                        <span className="text-muted d-flex align-items-center gap-1" style={{ fontSize: "0.75rem" }}>
-                          <FaBox size={12} /> Pets this month
-                        </span>
-                        <h5 className="fw-bold text-dark mt-1 mb-0">{shelter.petsThisMonth || 0}</h5>
-                      </Col>
-                      <Col xs={6}>
-                        <span className="text-muted d-flex align-items-center gap-1" style={{ fontSize: "0.75rem" }}>
-                          <FaUsers size={12} /> Adoptions this month
-                        </span>
-                        <h5 className="fw-bold text-dark mt-1 mb-0">{shelter.adoptionsThisMonth || 0}</h5>
-                      </Col>
-                    </Row>
+                    {/* Metrics Row (Admin Only) */}
+                    {isAdmin && (
+                      <Row className="g-0 p-4 border-bottom border-light bg-light bg-opacity-25">
+                        <Col xs={6}>
+                          <span className="text-muted d-flex align-items-center gap-1" style={{ fontSize: "0.75rem" }}>
+                            <FaBox size={12} /> Pets this month
+                          </span>
+                          <h5 className="fw-bold text-dark mt-1 mb-0">{shelter.petsThisMonth || 0}</h5>
+                        </Col>
+                        <Col xs={6}>
+                          <span className="text-muted d-flex align-items-center gap-1" style={{ fontSize: "0.75rem" }}>
+                            <FaUsers size={12} /> Adoptions this month
+                          </span>
+                          <h5 className="fw-bold text-dark mt-1 mb-0">{shelter.adoptionsThisMonth || 0}</h5>
+                        </Col>
+                      </Row>
+                    )}
                   </div>
 
                   {/* Contact Information */}
