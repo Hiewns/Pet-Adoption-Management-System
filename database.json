@@ -851,7 +851,10 @@
       "applicantName": "Jordan Harley",
       "applicantEmail": "j.harley@email.com",
       "submitted": "2026-08-17",
-      "status": "Approved"
+      "status": "Approved",
+      "adoptionFee": 50,
+      "paymentStatus": "Paid",
+      "paymentDate": "2026-08-25"
     },
     {
       "id": 4,
@@ -965,6 +968,11 @@
       "id": 1
     }
   ],
+  "fees": [
+    { "id": 1, "type": "Adoption", "amount": 50, "currency": "USD", "active": true },
+    { "id": 2, "type": "Meet & Greet", "amount": 20, "currency": "USD", "active": true }
+  ],
+  "payments": [],
   "accounts": [
     {
       "id": 1,

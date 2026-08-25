@@ -8,6 +8,8 @@ export default function PetAdoptionProvider({ children }) {
     const [pets, setPets] = useState([]);
     const [applications, setApplications] = useState([]);
     const [adoptions, setAdoptions] = useState([]);
+    const [fees, setFees] = useState([]);
+    const [payments, setPayments] = useState([]);
     const [intakeRequests, setIntakeRequests] = useState([]);
     const [shelters, setShelters] = useState([]);
     const [currentAccount, setCurrentAccount] = useState(() => {
@@ -132,6 +134,33 @@ export default function PetAdoptionProvider({ children }) {
         }
     };
 
+    const refreshIntakeRequests = async () => {
+        try {
+            const response = await axios.get(`${API_URL}/intakeRequests`);
+            setIntakeRequests(response.data);
+        } catch (err) {
+            console.error("Failed to load intake requests:", err);
+        }
+    };
+
+    const refreshFees = async () => {
+        try {
+            const response = await axios.get(`${API_URL}/fees`);
+            setFees(response.data);
+        } catch (err) {
+            console.error("Failed to load fees:", err);
+        }
+    };
+
+    const refreshPayments = async () => {
+        try {
+            const response = await axios.get(`${API_URL}/payments`);
+            setPayments(response.data);
+        } catch (err) {
+            console.error("Failed to load payments:", err);
+        }
+    };
+
     const updateApplicationStatus = async (id, status) => {
         try {
             const response = await axios.patch(
@@ -191,6 +220,18 @@ export default function PetAdoptionProvider({ children }) {
     };
 
     const createApplication = async (application) => {
+        if (application.applicationType === "Meet & Greet") {
+            const dateTaken = applications.some(existing =>
+                String(existing.petId) === String(application.petId) &&
+                existing.applicationType === "Meet & Greet" &&
+                existing.meetAndGreetDate === application.meetAndGreetDate &&
+                existing.status !== "Rejected"
+            );
+            if (dateTaken) {
+                return { success: false, error: "That Meet & Greet date is already requested. Please choose another date." };
+            }
+        }
+
         try {
             const response = await axios.post(`${API_URL}/applications`, application);
             setApplications(current => [response.data, ...current]);
@@ -198,6 +239,64 @@ export default function PetAdoptionProvider({ children }) {
         } catch (err) {
             console.error("Failed to create application:", err);
             return { success: false, error: "Unable to submit the application right now." };
+        }
+    };
+
+    const payAdoptionFee = async application => {
+        try {
+            const fee = fees.find(item => item.type === "Adoption");
+            if (!fee) return { success: false, error: "The adoption fee is not configured." };
+            const payment = await axios.post(`${API_URL}/payments`, {
+                applicationId: application.id,
+                applicantEmail: application.applicantEmail,
+                type: "Adoption",
+                amount: fee.amount,
+                status: "Paid",
+                paidDate: new Date().toISOString().slice(0, 10)
+            });
+            const response = await axios.patch(`${API_URL}/applications/${application.id}`, {
+                paymentId: payment.data.id,
+                adoptionFee: fee.amount,
+                paymentStatus: "Paid",
+                paymentDate: payment.data.paidDate
+            });
+            setPayments(current => [payment.data, ...current]);
+            setApplications(current => current.map(item =>
+                String(item.id) === String(application.id) ? response.data : item
+            ));
+            return { success: true, application: response.data };
+        } catch (err) {
+            console.error("Failed to process adoption fee:", err);
+            return { success: false, error: "Unable to process the adoption fee right now." };
+        }
+    };
+
+    const payMeetAndGreetFee = async application => {
+        try {
+            const fee = fees.find(item => item.type === "Meet & Greet");
+            if (!fee) return { success: false, error: "The Meet & Greet fee is not configured." };
+            const payment = await axios.post(`${API_URL}/payments`, {
+                applicationId: application.id,
+                applicantEmail: application.applicantEmail,
+                type: "Meet & Greet",
+                amount: fee.amount,
+                status: "Paid",
+                paidDate: new Date().toISOString().slice(0, 10)
+            });
+            const response = await axios.patch(`${API_URL}/applications/${application.id}`, {
+                paymentId: payment.data.id,
+                meetAndGreetFee: fee.amount,
+                meetAndGreetPaymentStatus: "Paid",
+                meetAndGreetPaymentDate: payment.data.paidDate
+            });
+            setPayments(current => [payment.data, ...current]);
+            setApplications(current => current.map(item =>
+                String(item.id) === String(application.id) ? response.data : item
+            ));
+            return { success: true, application: response.data };
+        } catch (err) {
+            console.error("Failed to process Meet & Greet fee:", err);
+            return { success: false, error: "Unable to process the Meet & Greet fee right now." };
         }
     };
 
@@ -271,13 +370,24 @@ export default function PetAdoptionProvider({ children }) {
         }
     };
     useEffect(() => {
-        refreshPets();
-        refreshApplications();
-        refreshAdoptions();
-        axios.get(`${API_URL}/intakeRequests`)
-            .then(response => setIntakeRequests(response.data))
-            .catch(err => console.error("Failed to load intake requests:", err));
-        refreshShelters();
+        const refreshLiveData = () => {
+            refreshPets();
+            refreshApplications();
+            refreshAdoptions();
+            refreshFees();
+            refreshPayments();
+            refreshIntakeRequests();
+            refreshShelters();
+        };
+
+        refreshLiveData();
+        const refreshTimer = window.setInterval(refreshLiveData, 5000);
+        window.addEventListener("focus", refreshLiveData);
+
+        return () => {
+            window.clearInterval(refreshTimer);
+            window.removeEventListener("focus", refreshLiveData);
+        };
     }, []);
 
     return (
@@ -292,7 +402,12 @@ export default function PetAdoptionProvider({ children }) {
                 refreshApplications,
                 adoptions,
                 refreshAdoptions,
+                fees,
+                payments,
+                refreshFees,
+                refreshPayments,
                 intakeRequests,
+                refreshIntakeRequests,
                 createIntakeRequest,
                 updateIntakeRequestStatus,
                 updateApplicationStatus,
@@ -300,6 +415,8 @@ export default function PetAdoptionProvider({ children }) {
                 markNotificationRead,
                 respondToInfoRequest,
                 createApplication,
+                payAdoptionFee,
+                payMeetAndGreetFee,
                 shelters,
                 refreshShelters,
                 addShelter,

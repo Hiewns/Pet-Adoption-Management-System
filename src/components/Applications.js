@@ -19,11 +19,15 @@ const applicationTypeStyle = type => type === "Meet & Greet"
     : { backgroundColor: "#f3f4f6", color: "#374151" };
 
 function CustomerApplicationReview() {
-    const { applications, pets, currentAccount, markNotificationRead, respondToInfoRequest } = usePetAdoption();
+    const { applications, pets, fees = [], currentAccount, markNotificationRead, respondToInfoRequest, payAdoptionFee, payMeetAndGreetFee } = usePetAdoption();
+    const adoptionFee = fees.find(fee => fee.type === "Adoption")?.amount;
+    const meetAndGreetFee = fees.find(fee => fee.type === "Meet & Greet")?.amount;
     const [responseText, setResponseText] = useState("");
     const [respondingTo, setRespondingTo] = useState(null);
     const [isResponding, setIsResponding] = useState(false);
     const [responseError, setResponseError] = useState("");
+    const [paymentError, setPaymentError] = useState("");
+    const [payingFor, setPayingFor] = useState(null);
     const ownApplications = applications.filter(application => application.applicantEmail === currentAccount.email);
 
     useEffect(() => {
@@ -48,6 +52,22 @@ function CustomerApplicationReview() {
         }
     };
 
+    const handlePayment = async application => {
+        setPayingFor(application.id);
+        setPaymentError("");
+        const result = await payAdoptionFee(application);
+        setPayingFor(null);
+        if (!result.success) setPaymentError(result.error);
+    };
+
+    const handleMeetAndGreetPayment = async application => {
+        setPayingFor(application.id);
+        setPaymentError("");
+        const result = await payMeetAndGreetFee(application);
+        setPayingFor(null);
+        if (!result.success) setPaymentError(result.error);
+    };
+
     return (
         <Container className="py-5">
             <h1 className="h3 fw-bold mb-2">My applications</h1>
@@ -66,6 +86,19 @@ function CustomerApplicationReview() {
                                 {application.infoRequest && <div className="alert alert-warning py-2 mt-2 mb-2"><strong>More information requested:</strong> {application.infoRequest}</div>}
                                 {application.infoResponse && <div className="alert alert-success py-2 mt-2 mb-2"><strong>Your response:</strong> {application.infoResponse}</div>}
                                 <span className="badge text-bg-secondary">{application.status}</span>
+                                {application.status === "Approved" && application.applicationType !== "Meet & Greet" && <div className="mt-3">
+                                    {application.paymentStatus === "Paid" ? <div className="alert alert-success py-2 mb-0">Adoption fee paid: ${application.adoptionFee}</div> : <>
+                                        <p className="small mb-2">Adoption fee: <strong>${adoptionFee ?? "not configured"}</strong></p>
+                                        {adoptionFee !== undefined && <Button size="sm" variant="dark" onClick={() => handlePayment(application)} disabled={payingFor === application.id}>{payingFor === application.id ? "Processing..." : `Pay $${adoptionFee} adoption fee`}</Button>}
+                                    </>}
+                                </div>}
+                                {application.applicationType === "Meet & Greet" && <div className="mt-3">
+                                    {application.meetAndGreetPaymentStatus === "Paid" ? <div className="alert alert-success py-2 mb-0">Meet &amp; Greet fee paid: ${application.meetAndGreetFee}</div> : <>
+                                        <p className="small mb-2">Meet &amp; Greet fee: <strong>${meetAndGreetFee ?? "not configured"}</strong></p>
+                                        {meetAndGreetFee !== undefined && <Button size="sm" variant="dark" onClick={() => handleMeetAndGreetPayment(application)} disabled={payingFor === application.id}>{payingFor === application.id ? "Processing..." : `Pay $${meetAndGreetFee} Meet & Greet fee`}</Button>}
+                                    </>}
+                                </div>}
+                                {paymentError && payingFor === null && application.status === "Approved" && <div className="text-danger small mt-2">{paymentError}</div>}
                                 {application.status === "More Info Required" && <>
                                     {respondingTo === application.id ? <Form onSubmit={handleInfoResponse} className="mt-3">
                                         <Form.Control as="textarea" rows={3} value={responseText} onChange={event => setResponseText(event.target.value)} placeholder="Provide the requested information..." required />
@@ -86,11 +119,14 @@ function ApplicationReview() {
     const {
         applications,
         pets,
+        fees = [],
         intakeRequests,
         updateIntakeRequestStatus,
         updateApplicationStatus,
         requestMoreInfo
     } = usePetAdoption();
+    const adoptionFee = fees.find(fee => fee.type === "Adoption")?.amount;
+    const meetAndGreetFee = fees.find(fee => fee.type === "Meet & Greet")?.amount;
 
     const [search, setSearch] = useState("");
     const [activeTab, setActiveTab] = useState("All");
@@ -430,6 +466,12 @@ function ApplicationReview() {
                                             </td>
                                             <td>
                                                 <StatusBadge status={application.status} />
+                                                {application.status === "Approved" && application.applicationType !== "Meet & Greet" && <small className={`d-block mt-1 ${application.paymentStatus === "Paid" ? "text-success" : "text-danger"}`}>
+                                                    {application.paymentStatus === "Paid" ? `Fee paid ($${application.adoptionFee})` : `Fee unpaid ($${adoptionFee ?? "not configured"})`}
+                                                </small>}
+                                                {application.applicationType === "Meet & Greet" && <small className={`d-block mt-1 ${application.meetAndGreetPaymentStatus === "Paid" ? "text-success" : "text-danger"}`}>
+                                                    {application.meetAndGreetPaymentStatus === "Paid" ? `M&G fee paid ($${application.meetAndGreetFee})` : `M&G fee unpaid ($${meetAndGreetFee ?? "not configured"})`}
+                                                </small>}
                                             </td>
                                             <td className="text-end px-4" onClick={e => e.stopPropagation()}>
                                                 {(application.status === "Pending" || application.status === "In Review") ? (

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Card, Col, Container, Row, Button, Badge, Form, Pagination, Modal } from 'react-bootstrap'
 import { usePetAdoption } from '../hooks/usePetAdoption'
-import { GoHeart } from 'react-icons/go'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 const categories = ['All Pets', 'Dogs', 'Cats', 'Rabbits']

@@ -14,7 +14,7 @@ function formatAge(ageMonths) {
 function PetProfile() {
     const { petId } = useParams();
     const navigate = useNavigate();
-    const { pets, currentAccount, createApplication } = usePetAdoption();
+    const { pets, applications, currentAccount, createApplication } = usePetAdoption();
     const [showApplicationForm, setShowApplicationForm] = useState(false);
     const [applicationType, setApplicationType] = useState("Adoption");
     const [meetAndGreetDate, setMeetAndGreetDate] = useState("");
@@ -22,6 +22,14 @@ function PetProfile() {
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(false);
     const pet = pets.find(item => String(item.id) === petId);
+    const bookedMeetAndGreetDates = applications
+        .filter(application =>
+            String(application.petId) === petId &&
+            application.applicationType === "Meet & Greet" &&
+            application.status !== "Rejected" &&
+            application.meetAndGreetDate
+        )
+        .map(application => application.meetAndGreetDate);
 
     const handleApplicationSubmit = async event => {
         event.preventDefault();
@@ -95,6 +103,7 @@ function PetProfile() {
                             {applicationType === "Meet & Greet" && <Form.Group className="mb-3">
                                 <Form.Label>Preferred date</Form.Label>
                                 <Form.Control type="date" min={new Date().toISOString().slice(0, 10)} value={meetAndGreetDate} onChange={event => setMeetAndGreetDate(event.target.value)} required />
+                                {bookedMeetAndGreetDates.length > 0 && <Form.Text className="text-muted">Already requested dates: {bookedMeetAndGreetDates.join(", ")}. Please choose another date.</Form.Text>}
                             </Form.Group>}
                             <Button variant="dark" type="submit" disabled={isSubmitting}>{isSubmitting ? "Submitting..." : "Confirm application"}</Button>
                             <Button variant="link" type="button" className="text-dark" onClick={() => setShowApplicationForm(false)}>Cancel</Button>
