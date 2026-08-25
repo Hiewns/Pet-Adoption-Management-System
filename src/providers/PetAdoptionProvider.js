@@ -7,8 +7,9 @@ const API_URL = "http://localhost:9999";
 export default function PetAdoptionProvider({ children }) {
     const [pets, setPets] = useState([]);
     const [applications, setApplications] = useState([]);
+    const [adoptions, setAdoptions] = useState([]);
+    const [intakeRequests, setIntakeRequests] = useState([]);
     const [shelters, setShelters] = useState([]);
-    const [reports, setReports] = useState(null);
     const [currentAccount, setCurrentAccount] = useState(() => {
         try {
             return JSON.parse(localStorage.getItem("pawpath-account")) || null;
@@ -122,6 +123,15 @@ export default function PetAdoptionProvider({ children }) {
         }
     };
 
+    const refreshAdoptions = async () => {
+        try {
+            const response = await axios.get(`${API_URL}/adoptions`);
+            setAdoptions(response.data);
+        } catch (err) {
+            console.error("Failed to load adoptions:", err);
+        }
+    };
+
     const updateApplicationStatus = async (id, status) => {
         try {
             const response = await axios.patch(
@@ -191,6 +201,34 @@ export default function PetAdoptionProvider({ children }) {
         }
     };
 
+    const createIntakeRequest = async request => {
+        try {
+            const response = await axios.post(`${API_URL}/intakeRequests`, {
+                ...request,
+                submitted: new Date().toISOString().slice(0, 10),
+                status: "Pending"
+            });
+            setIntakeRequests(current => [response.data, ...current]);
+            return { success: true, request: response.data };
+        } catch (err) {
+            console.error("Failed to submit intake request:", err);
+            return { success: false, error: "Unable to submit the intake request right now." };
+        }
+    };
+
+    const updateIntakeRequestStatus = async (id, status) => {
+        try {
+            const response = await axios.patch(`${API_URL}/intakeRequests/${id}`, { status });
+            setIntakeRequests(current => current.map(request =>
+                String(request.id) === String(id) ? response.data : request
+            ));
+            return { success: true };
+        } catch (err) {
+            console.error("Failed to update intake request:", err);
+            return { success: false };
+        }
+    };
+
     //----------------------------------------------------------------------------------Shelters
 
     const refreshShelters = async () => {
@@ -232,21 +270,14 @@ export default function PetAdoptionProvider({ children }) {
             return { success: false };
         }
     };
-    //----------------------------------------------------------------------------------Reports
-    const refreshReports = async () => {
-        try {
-            const response = await axios.get(`${API_URL}/reports`);
-            setReports(response.data);
-        } catch (err) {
-            console.error("Failed to load reports:", err);
-        }
-    };
-
     useEffect(() => {
         refreshPets();
         refreshApplications();
+        refreshAdoptions();
+        axios.get(`${API_URL}/intakeRequests`)
+            .then(response => setIntakeRequests(response.data))
+            .catch(err => console.error("Failed to load intake requests:", err));
         refreshShelters();
-        refreshReports();
     }, []);
 
     return (
@@ -259,6 +290,11 @@ export default function PetAdoptionProvider({ children }) {
                 deletePet,
                 applications,
                 refreshApplications,
+                adoptions,
+                refreshAdoptions,
+                intakeRequests,
+                createIntakeRequest,
+                updateIntakeRequestStatus,
                 updateApplicationStatus,
                 requestMoreInfo,
                 markNotificationRead,
@@ -269,8 +305,6 @@ export default function PetAdoptionProvider({ children }) {
                 addShelter,
                 updateShelter,
                 deleteShelter,
-                refreshReports,
-                reports,
                 currentAccount,
                 login,
                 signup,

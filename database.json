@@ -33,6 +33,7 @@
       "species": "Dog",
       "breed": "Beagle",
       "ageMonths": 49,
+      "intakeDate": "2026-05-04",
       "gender": "Male",
       "color": "Brown",
       "description": "Playful and social dog who loves going for walks.",
@@ -111,6 +112,7 @@
       "species": "Dog",
       "breed": "Chihuahua",
       "ageMonths": 21,
+      "intakeDate": "2026-04-12",
       "gender": "Female",
       "color": "Tan",
       "description": "Small and energetic companion who loves attention.",
@@ -163,6 +165,7 @@
       "species": "Dog",
       "breed": "Beagle",
       "ageMonths": 41,
+      "intakeDate": "2026-05-18",
       "gender": "Female",
       "color": "Tri-color",
       "description": "Happy and playful dog who enjoys long walks.",
@@ -228,6 +231,7 @@
       "species": "Cat",
       "breed": "Scottish Fold",
       "ageMonths": 46,
+      "intakeDate": "2026-03-22",
       "gender": "Female",
       "color": "Gray",
       "description": "Quiet and affectionate cat with a gentle personality.",
@@ -280,6 +284,7 @@
       "species": "Cat",
       "breed": "American Shorthair",
       "ageMonths": 39,
+      "intakeDate": "2026-04-28",
       "gender": "Female",
       "color": "Orange",
       "description": "Friendly cat who enjoys relaxing near people.",
@@ -345,6 +350,7 @@
       "species": "Dog",
       "breed": "Australian Shepherd",
       "ageMonths": 31,
+      "intakeDate": "2026-06-03",
       "gender": "Male",
       "color": "Brown and White",
       "description": "Active and intelligent dog who loves outdoor adventures.",
@@ -410,6 +416,7 @@
       "species": "Cat",
       "breed": "Bengal",
       "ageMonths": 30,
+      "intakeDate": "2026-06-15",
       "gender": "Female",
       "color": "Spotted Brown",
       "description": "Active and playful cat with a curious personality.",
@@ -475,6 +482,7 @@
       "species": "Dog",
       "breed": "English Bulldog",
       "ageMonths": 69,
+      "intakeDate": "2026-02-10",
       "gender": "Male",
       "color": "White and Brown",
       "description": "Relaxed and friendly dog who enjoys quiet companionship.",
@@ -540,6 +548,7 @@
       "species": "Cat",
       "breed": "Domestic Shorthair",
       "ageMonths": 44,
+      "intakeDate": "2026-05-29",
       "gender": "Female",
       "color": "Black",
       "description": "Sweet and independent cat looking for a loving family.",
@@ -605,6 +614,7 @@
       "species": "Dog",
       "breed": "Pit Bull",
       "ageMonths": 42,
+      "intakeDate": "2026-07-01",
       "gender": "Female",
       "color": "White and Brown",
       "description": "Affectionate and playful dog who loves people.",
@@ -683,6 +693,7 @@
       "species": "Dog",
       "breed": "Australian Cattle Dog",
       "ageMonths": 58,
+      "intakeDate": "2026-06-24",
       "gender": "Female",
       "color": "Blue and Black",
       "description": "Smart and energetic dog who enjoys active families.",
@@ -738,6 +749,76 @@
       "petId": 3,
       "adopterId": 1,
       "adoptionDate": "2026-08-15",
+      "status": "Completed"
+    },
+    {
+      "id": 2,
+      "petId": 9,
+      "adopterId": 2,
+      "adoptionDate": "2026-05-08",
+      "status": "Completed"
+    },
+    {
+      "id": 3,
+      "petId": 13,
+      "adopterId": 1,
+      "adoptionDate": "2026-06-02",
+      "status": "Completed"
+    },
+    {
+      "id": 4,
+      "petId": 18,
+      "adopterId": 2,
+      "adoptionDate": "2026-04-11",
+      "status": "Completed"
+    },
+    {
+      "id": 5,
+      "petId": 22,
+      "adopterId": 1,
+      "adoptionDate": "2026-06-18",
+      "status": "Completed"
+    },
+    {
+      "id": 6,
+      "petId": 27,
+      "adopterId": 2,
+      "adoptionDate": "2026-07-01",
+      "status": "Completed"
+    },
+    {
+      "id": 7,
+      "petId": 32,
+      "adopterId": 1,
+      "adoptionDate": "2026-07-15",
+      "status": "Completed"
+    },
+    {
+      "id": 8,
+      "petId": 37,
+      "adopterId": 2,
+      "adoptionDate": "2026-03-04",
+      "status": "Completed"
+    },
+    {
+      "id": 9,
+      "petId": 42,
+      "adopterId": 1,
+      "adoptionDate": "2026-07-10",
+      "status": "Completed"
+    },
+    {
+      "id": 10,
+      "petId": 47,
+      "adopterId": 2,
+      "adoptionDate": "2026-08-05",
+      "status": "Completed"
+    },
+    {
+      "id": 11,
+      "petId": 53,
+      "adopterId": 1,
+      "adoptionDate": "2026-07-22",
       "status": "Completed"
     }
   ],
@@ -869,6 +950,21 @@
       "status": "Approved"
     }
   ],
+  "intakeRequests": [
+    {
+      "contactName": "Hien Nguyen",
+      "email": "ultsus0262@gmail.com",
+      "phone": "0369431134",
+      "petName": "i tu mi",
+      "species": "Dog",
+      "breed": "",
+      "ageMonths": null,
+      "description": "nweoijfw",
+      "submitted": "2026-08-25",
+      "status": "Pending",
+      "id": 1
+    }
+  ],
   "accounts": [
     {
       "id": 1,
@@ -998,71 +1094,5 @@
       "phone": "(512) 555-0488",
       "email": "capital@pawpath.org"
     }
-  ],
-  "reports": {
-    "summary": {
-      "adoptions": 143,
-      "adoptionsChange": "+47% vs prev period",
-      "animalsReceived": 149,
-      "applicationsSubmitted": 192,
-      "avgDaysToAdopt": 22,
-      "successRate": "96% success rate"
-    },
-    "monthlyBreakdown": [
-      {
-        "id": "1",
-        "month": "Aug '26",
-        "intake": 19,
-        "adoptions": 23,
-        "applications": 27,
-        "successRate": "121%",
-        "avgDays": "19d"
-      },
-      {
-        "id": "2",
-        "month": "Jul '26",
-        "intake": 22,
-        "adoptions": 24,
-        "applications": 29,
-        "successRate": "109%",
-        "avgDays": "21d"
-      },
-      {
-        "id": "3",
-        "month": "Jun '26",
-        "intake": 26,
-        "adoptions": 28,
-        "applications": 35,
-        "successRate": "108%",
-        "avgDays": "20d"
-      },
-      {
-        "id": "4",
-        "month": "May '26",
-        "intake": 30,
-        "adoptions": 25,
-        "applications": 38,
-        "successRate": "83%",
-        "avgDays": "23d"
-      },
-      {
-        "id": "5",
-        "month": "Apr '26",
-        "intake": 24,
-        "adoptions": 21,
-        "applications": 30,
-        "successRate": "88%",
-        "avgDays": "25d"
-      },
-      {
-        "id": "6",
-        "month": "Mar '26",
-        "intake": 28,
-        "adoptions": 22,
-        "applications": 33,
-        "successRate": "79%",
-        "avgDays": "26d"
-      }
-    ]
-  }
+  ]
 }

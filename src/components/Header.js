@@ -57,6 +57,7 @@ function Header() {
                                 Home
                             </Nav.Link>
                             <Nav.Link href="/pets" style={linkStyle('/pets')}>Pets</Nav.Link>
+                            <Nav.Link href="/intake" style={linkStyle('/intake')}>Pet Intake</Nav.Link>
                             <Nav.Link href="/applications" style={linkStyle('/applications')}>Applications</Nav.Link>
                             <Nav.Link href="/shelters" style={linkStyle('/shelters')}>Shelters</Nav.Link>
                             {currentAccount?.role === 'admin' && <Nav.Link href="/reports" style={linkStyle('/reports')}>Reports</Nav.Link>}

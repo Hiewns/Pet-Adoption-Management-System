@@ -86,6 +86,8 @@ function ApplicationReview() {
     const {
         applications,
         pets,
+        intakeRequests,
+        updateIntakeRequestStatus,
         updateApplicationStatus,
         requestMoreInfo
     } = usePetAdoption();
@@ -189,6 +191,10 @@ function ApplicationReview() {
         setSelectedApplication(prev => prev ? { ...prev, status: "More Info Required", infoRequest: message.trim() } : null);
     };
 
+    const handleIntakeStatus = async (id, status) => {
+        await updateIntakeRequestStatus(id, status);
+    };
+
     const StatusBadge = ({ status }) => {
         const style = getStatusStyle(status);
         return (
@@ -262,6 +268,39 @@ function ApplicationReview() {
                     </Card>
                 </Col>
             </Row>
+
+            <Card border="0" className="shadow-sm mb-4" style={{ borderRadius: "16px", overflow: "hidden" }}>
+                <Card.Header className="bg-white d-flex justify-content-between align-items-center py-3 px-4 border-bottom">
+                    <div>
+                        <h2 className="h5 fw-bold mb-1">Pet intake requests</h2>
+                        <p className="text-muted mb-0" style={{ fontSize: "13px" }}>People who contacted the shelter about taking in a pet</p>
+                    </div>
+                    <span className="badge rounded-pill text-bg-warning">{intakeRequests.length} total</span>
+                </Card.Header>
+                {intakeRequests.length === 0 ? (
+                    <div className="text-center text-muted p-4">No intake requests yet.</div>
+                ) : (
+                    <Table hover responsive className="mb-0 align-middle">
+                        <thead className="bg-light text-muted" style={{ fontSize: "12px" }}>
+                            <tr><th className="px-4 py-3">CONTACT</th><th>PET</th><th>DETAILS</th><th>SUBMITTED</th><th>STATUS</th><th className="text-end px-4">ACTIONS</th></tr>
+                        </thead>
+                        <tbody>
+                            {intakeRequests.map(request => (
+                                <tr key={request.id}>
+                                    <td className="px-4"><div className="fw-medium">{request.contactName}</div><small className="text-muted">{request.email}<br />{request.phone}</small></td>
+                                    <td><div className="fw-medium">{request.petName}</div><small className="text-muted">{request.species}{request.breed ? ` · ${request.breed}` : ""}</small></td>
+                                    <td style={{ maxWidth: "260px" }}><small>{request.description}</small></td>
+                                    <td><span style={{ fontSize: "13px" }}>{formatDate(request.submitted)}</span></td>
+                                    <td><span className="badge rounded-pill text-bg-secondary">{request.status}</span></td>
+                                    <td className="text-end px-4">
+                                        {request.status === "Pending" ? <div className="d-flex justify-content-end gap-2"><Button size="sm" style={{ backgroundColor: "#10B981", border: "none", fontWeight: "500", borderRadius: "6px" }} onClick={() => handleIntakeStatus(request.id, "Approved")}>Approve</Button><Button size="sm" style={{ backgroundColor: "#EF4444", border: "none", fontWeight: "500", borderRadius: "6px" }} onClick={() => handleIntakeStatus(request.id, "Rejected")}>Reject</Button></div> : <span className="text-muted">Reviewed</span>}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </Table>
+                )}
+            </Card>
 
             {/* CONTROLS (Search & Sort) */}
             <Row className="g-2 mb-3">

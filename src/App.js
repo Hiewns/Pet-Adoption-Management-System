@@ -8,6 +8,7 @@ import Shelters from "./components/Shelters";
 import Reports from "./components/Reports";
 import AuthPage from "./components/AuthPage";
 import PetProfile from "./components/PetProfile";
+import IntakeRequest from "./components/IntakeRequest";
 import { usePetAdoption } from "./hooks/usePetAdoption";
 
 function AdminOnly({ children }) {
@@ -28,6 +29,7 @@ function App() {
             <Route path="/reports" element={<AdminOnly><Reports /></AdminOnly>} />
             <Route path="/applications" element={<Applications />} />
             <Route path="/pets/:petId" element={<PetProfile />} />
+            <Route path="/intake" element={<IntakeRequest />} />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/signup" element={<AuthPage mode="signup" />} />
             <Route path="/" element={<Navigate to="/home" replace />} />

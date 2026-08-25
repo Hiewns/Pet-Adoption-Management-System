@@ -164,13 +164,6 @@ function PetList() {
                                 >
                                     {pet.status || 'Available'}
                                 </Badge>
-                                <Button 
-                                    variant="light" 
-                                    className="position-absolute top-0 end-0 m-3 rounded-circle p-2 d-flex align-items-center justify-content-center"
-                                    style={{ width: '35px', height: '35px' }}
-                                >
-                                    <GoHeart />
-                                </Button>
                             </div>
                             <Card.Body className="d-flex flex-column">
                                 <div className="d-flex justify-content-between align-items-center mb-1">
